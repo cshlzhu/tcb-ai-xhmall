@@ -23,33 +23,33 @@
     </van-cell-group>
   </view>
 
-  <!-- 地区选择 -->
+  <!-- 宿舍楼地址二段选择 -->
   <view class="form-section">
-    <view class="section-title">所在地区</view>
+    <view class="section-title">宿舍楼地址</view>
     <picker
-      mode="region"
-      value="{{[form.province, form.city, form.district]}}"
-      bindchange="onRegionChange"
+      mode="multiSelector"
+      range="{{schoolColumns}}"
+      value="{{schoolValue}}"
+      bindchange="onSchoolChange"
     >
-      <view class="region-picker">
-        <text class="region-label">地区</text>
-        <text class="region-text {{regionText === '请选择所在地区' ? 'placeholder' : ''}}">{{regionText}}</text>
+      <view class="school-picker">
+        <text class="school-label">地址</text>
+        <text class="school-text {{schoolDisplay === '请选择宿舍楼地址' ? 'placeholder' : ''}}">{{schoolDisplay}}</text>
         <van-icon name="arrow" size="16px" color="#bfbfbf" />
       </view>
     </picker>
   </view>
 
-  <!-- 详细地址 -->
+  <!-- 房号 -->
   <view class="form-section">
-    <view class="section-title">详细地址</view>
+    <view class="section-title">房号</view>
     <van-field
-      value="{{form.detail}}"
-      placeholder="街道、门牌号等"
-      type="textarea"
-      autosize
-      maxlength="200"
-      bind:input="onDetailInput"
-      custom-style="min-height: 120rpx;"
+      value="{{form.room}}"
+      placeholder="请输入房号，如101"
+      type="number"
+      maxlength="10"
+      bind:input="onRoomInput"
+      required
     />
   </view>
 

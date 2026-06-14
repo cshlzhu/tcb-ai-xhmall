@@ -96,12 +96,12 @@
   margin-bottom: 10rpx;
 }
 
-.region {
+.school {
   font-size: 28rpx;
   color: #3A3A4A;
 }
 
-.detail {
+.room {
   font-size: 28rpx;
   color: #1A1A2E;
   line-height: 1.5;

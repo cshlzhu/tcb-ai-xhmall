@@ -22,8 +22,8 @@
           </view>
         </view>
         <view class="card-body">
-          <text class="region">{{item.fullRegion}}</text>
-          <text class="detail">{{item.detail}}</text>
+          <text class="school">{{item.fullSchool}}</text>
+          <text class="room">房号：{{item.room}}</text>
         </view>
         <view class="card-footer">
           <text class="create-time">{{item.createTimeText}}</text>

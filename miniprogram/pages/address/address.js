@@ -23,7 +23,7 @@ Page({
       // 格式化地址显示
       const formatted = addresses.map((addr) => ({
         ...addr,
-        fullRegion: `${addr.province || ''}${addr.city || ''}${addr.district || ''}`,
+        fullSchool: `${addr.campus || ''} ${addr.building || ''}`,
         createTimeText: this.formatTime(addr.createTime),
       }));
       this.setData({

@@ -28,7 +28,7 @@
           <text class="name">{{order.address.name}}</text>
           <text class="phone">{{order.address.phone}}</text>
         </view>
-        <view class="address-text">{{order.address.province}}{{order.address.city}}{{order.address.district}}{{order.address.detail}}</view>
+        <view class="address-text">{{order.address.campus}} {{order.address.building}} {{order.address.room}}</view>
       </view>
     </view>
   </view>

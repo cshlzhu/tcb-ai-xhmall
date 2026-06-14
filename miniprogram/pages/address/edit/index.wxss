@@ -15,8 +15,8 @@
   padding: 24rpx 30rpx 12rpx;
 }
 
-/* 地区选择器 */
-.region-picker {
+/* 宿舍楼地址选择器 */
+.school-picker {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -26,13 +26,13 @@
   margin: 0 20rpx;
 }
 
-.region-label {
+.school-label {
   font-size: 28rpx;
   color: #1A1A2E;
   min-width: 100rpx;
 }
 
-.region-text {
+.school-text {
   flex: 1;
   font-size: 28rpx;
   color: #1A1A2E;
@@ -40,7 +40,7 @@
   margin-right: 16rpx;
 }
 
-.region-text.placeholder {
+.school-text.placeholder {
   color: #bfbfbf;
 }
 

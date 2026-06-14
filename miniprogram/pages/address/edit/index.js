@@ -1,5 +1,9 @@
 import { getAddressById, addAddress, updateAddress, deleteAddress } from '../../../services/address';
 
+// 兜底数据：当数据库无法访问时使用
+const FALLBACK_CAMPUSES = ['北苑校区', '南苑校区', '银屏岭校区'];
+const FALLBACK_BUILDINGS = Array.from({ length: 23 }, (_, i) => `${i + 1}栋宿舍楼`);
+
 Page({
   data: {
     isEdit: false,
@@ -7,17 +11,22 @@ Page({
     form: {
       name: '',
       phone: '',
-      province: '',
-      city: '',
-      district: '',
-      detail: '',
+      campus: '',
+      building: '',
+      room: '',
       isDefault: false,
     },
-    regionText: '请选择所在地区',
+    // 二段滚轮选择器
+    schoolColumns: [[], []],
+    schoolValue: [0, 0],
+    schoolDisplay: '请选择宿舍楼地址',
+    campusList: [],
+    buildingList: [],
     submitting: false,
   },
 
   onLoad(options) {
+    this.loadSchoolData();
     if (options.id) {
       this.setData({ isEdit: true, addressId: options.id });
       this.loadAddressDetail(options.id);
@@ -27,21 +36,66 @@ Page({
     }
   },
 
+  async loadSchoolData() {
+    try {
+      const db = wx.cloud.database();
+      const [campusRes, buildingRes] = await Promise.all([
+        db.collection('school').where({ type: 'campus' }).orderBy('order', 'asc').limit(100).get(),
+        db.collection('school').where({ type: 'building' }).orderBy('order', 'asc').limit(100).get(),
+      ]);
+      let campusNames = campusRes.data.map((c) => c.name);
+      let buildingNames = buildingRes.data.map((b) => b.name);
+
+      // 数据库查询结果为空或异常时，使用兜底数据
+      if (campusNames.length === 0 || buildingNames.length === 0) {
+        console.warn('school 集合数据为空，使用本地兜底数据');
+        campusNames = FALLBACK_CAMPUSES;
+        buildingNames = FALLBACK_BUILDINGS;
+      }
+
+      const campusList = campusNames.map((name, idx) => ({ name, order: idx + 1 }));
+      const buildingList = buildingNames.map((name, idx) => ({ name, order: idx + 1 }));
+
+      this.setData({
+        campusList,
+        buildingList,
+        schoolColumns: [campusNames, buildingNames],
+      });
+    } catch (error) {
+      console.error('加载学校数据失败，使用兜底数据：', error);
+      // 数据库访问失败时使用兜底数据
+      const campusList = FALLBACK_CAMPUSES.map((name, idx) => ({ name, order: idx + 1 }));
+      const buildingList = FALLBACK_BUILDINGS.map((name, idx) => ({ name, order: idx + 1 }));
+      this.setData({
+        campusList,
+        buildingList,
+        schoolColumns: [FALLBACK_CAMPUSES, FALLBACK_BUILDINGS],
+      });
+    }
+  },
+
   async loadAddressDetail(id) {
     try {
       const data = await getAddressById(id);
       if (data) {
+        const campusIndex = this.data.campusList.findIndex((c) => c.name === data.campus);
+        const buildingIndex = this.data.buildingList.findIndex((b) => b.name === data.building);
         this.setData({
           form: {
             name: data.name || '',
             phone: data.phone || '',
-            province: data.province || '',
-            city: data.city || '',
-            district: data.district || '',
-            detail: data.detail || '',
+            campus: data.campus || '',
+            building: data.building || '',
+            room: data.room || '',
             isDefault: data.isDefault || false,
           },
-          regionText: `${data.province || ''} ${data.city || ''} ${data.district || ''}`.trim() || '请选择所在地区',
+          schoolValue: [
+            campusIndex >= 0 ? campusIndex : 0,
+            buildingIndex >= 0 ? buildingIndex : 0,
+          ],
+          schoolDisplay: data.campus && data.building
+            ? `${data.campus} ${data.building}`
+            : '请选择宿舍楼地址',
         });
       }
     } catch (error) {
@@ -59,18 +113,21 @@ Page({
     this.setData({ 'form.phone': e.detail });
   },
 
-  onDetailInput(e) {
-    this.setData({ 'form.detail': e.detail });
+  onRoomInput(e) {
+    // 只允许输入数字
+    this.setData({ 'form.room': e.detail.replace(/\D/g, '') });
   },
 
-  // 地区选择
-  onRegionChange(e) {
-    const values = e.detail.value;
+  // 宿舍楼地址二段选择
+  onSchoolChange(e) {
+    const [campusIdx, buildingIdx] = e.detail.value;
+    const campus = this.data.campusList[campusIdx].name;
+    const building = this.data.buildingList[buildingIdx].name;
     this.setData({
-      'form.province': values[0],
-      'form.city': values[1],
-      'form.district': values[2],
-      regionText: `${values[0]} ${values[1]} ${values[2]}`,
+      'form.campus': campus,
+      'form.building': building,
+      schoolValue: e.detail.value,
+      schoolDisplay: `${campus} ${building}`,
     });
   },
 
@@ -81,7 +138,7 @@ Page({
 
   // 表单验证
   validateForm() {
-    const { name, phone, province, city, district, detail } = this.data.form;
+    const { name, phone, campus, building, room } = this.data.form;
 
     if (!name.trim()) {
       wx.showToast({ title: '请输入收货人姓名', icon: 'none' });
@@ -99,13 +156,13 @@ Page({
       return false;
     }
 
-    if (!province || !city || !district) {
-      wx.showToast({ title: '请选择所在地区', icon: 'none' });
+    if (!campus || !building) {
+      wx.showToast({ title: '请选择宿舍楼地址', icon: 'none' });
       return false;
     }
 
-    if (!detail.trim()) {
-      wx.showToast({ title: '请输入详细地址', icon: 'none' });
+    if (!room.trim()) {
+      wx.showToast({ title: '请输入房号', icon: 'none' });
       return false;
     }
 
@@ -120,14 +177,14 @@ Page({
     this.setData({ submitting: true });
 
     try {
+      const { name, phone, campus, building, room, isDefault } = this.data.form;
       const formData = {
-        name: this.data.form.name.trim(),
-        phone: this.data.form.phone.trim(),
-        province: this.data.form.province,
-        city: this.data.form.city,
-        district: this.data.form.district,
-        detail: this.data.form.detail.trim(),
-        isDefault: this.data.form.isDefault,
+        name: name.trim(),
+        phone: phone.trim(),
+        campus,
+        building,
+        room: room.trim(),
+        isDefault,
       };
 
       if (this.data.isEdit) {
