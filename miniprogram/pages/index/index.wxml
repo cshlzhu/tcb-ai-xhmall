@@ -7,7 +7,7 @@
     </view>
   </view>
 
-  <!-- 轮播图
+  <!-- 轮播图 -->
   <view class="swiper-container">
     <swiper 
       indicator-dots="{{true}}" 
@@ -24,8 +24,8 @@
       </block>
     </swiper>
   </view>
-  -->
-  <!-- 商品分类网格
+
+  <!-- 商品分类网格 -->
   <view class="category-container">
     <view class="category-title">商品分类</view>
     <view class="category-grid">
@@ -37,7 +37,6 @@
       </block>
     </view>
   </view>
-  -->
 
   <!-- 推荐商品流 -->
   <view class="product-container">

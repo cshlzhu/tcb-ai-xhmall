@@ -109,18 +109,14 @@
       <image class="grid-icon" src="/images/icons/admin.png"></image>
       <text class="grid-text">管理员</text>
     </view>
-    <!--
     <view class="grid-item" bindtap="navigateTo" data-url="/pages/favorite/favorite">
       <image class="grid-icon" src="/images/icons/favorite.png"></image>
       <text class="grid-text">我的收藏</text>
     </view>
-    -->
-    <!--
     <view class="grid-item" bindtap="navigateTo" data-url="/pages/coupon/coupon">
       <image class="grid-icon" src="/images/icons/coupon.png"></image>
       <text class="grid-text">优惠券</text>
     </view>
-    -->
     <view class="grid-item" bindtap="navigateTo" data-url="/pages/address/address">
       <image class="grid-icon" src="/images/icons/address.png"></image>
       <text class="grid-text">地址管理</text>
@@ -129,18 +125,14 @@
       <image class="grid-icon" src="/images/icons/settings.png"></image>
       <text class="grid-text">设置</text>
     </view>
-    <!--
     <view class="grid-item" bindtap="navigateTo" data-url="/pages/feedback/feedback">
       <image class="grid-icon" src="/images/icons/feedback.png"></image>
       <text class="grid-text">意见反馈</text>
     </view>
-    -->
-    <!--
     <view class="grid-item" bindtap="navigateTo" data-url="/pages/about/about">
       <image class="grid-icon" src="/images/icons/about.png"></image>
       <text class="grid-text">关于我们</text>
     </view>
-    -->
   </view>
 
   <!-- 退出登录按钮 -->
