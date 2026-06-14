@@ -12,13 +12,14 @@ Page({
 		remark: '',
 		isLoading: true,
 		isSubmitting: false,
+		directBuy: false, // 是否为直接购买模式
 	},
 
 	/**
 	 * 生命周期函数--监听页面加载
 	 */
 	onLoad: function (options) {
-		this.setData({ isLoading: true });
+		this.setData({ isLoading: true, directBuy: !!options.directBuy });
 
 		// 从缓存中获取地址信息
 		const address = wx.getStorageSync('selectedAddress');
@@ -26,8 +27,39 @@ Page({
 			this.setData({ address });
 		}
 
-		// 获取购物车中选中的商品
-		this.getSelectedCartItems();
+		// 直接购买模式：从缓存加载单个商品
+		if (options.directBuy) {
+			this.loadDirectBuyItem();
+		} else {
+			// 获取购物车中选中的商品
+			this.getSelectedCartItems();
+		}
+	},
+
+	/**
+	 * 直接购买模式：从缓存加载商品
+	 */
+	loadDirectBuyItem: function () {
+		const item = wx.getStorageSync('directBuyItem');
+		if (!item) {
+			wx.showToast({
+				title: '商品信息丢失',
+				icon: 'none',
+				success: () => {
+					setTimeout(() => { wx.navigateBack(); }, 1500);
+				},
+			});
+			return;
+		}
+		const totalPrice = item.price * item.count;
+		const deliveryFee = totalPrice >= 99 ? 0 : 10;
+		this.setData({
+			checkoutItems: [item],
+			totalPrice,
+			deliveryFee,
+			finalPrice: totalPrice + deliveryFee,
+			isLoading: false,
+		});
 	},
 
 	/**
@@ -167,7 +199,7 @@ Page({
 						orderItems,
 						totalAmount: Math.round(this.data.finalPrice * 100), // 转换为分
 						description: orderItems.map((item) => item.name).join('、'),
-						cartItemIds: this.data.checkoutItems.map((item) => item._id),
+						cartItemIds: this.data.directBuy ? [] : this.data.checkoutItems.map((item) => item._id),
 						address: this.data.address,
 						remark: this.data.remark,
 						skipPayment: !paymentEnabled, // 支付关闭时跳过支付

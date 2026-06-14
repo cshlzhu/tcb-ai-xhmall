@@ -180,12 +180,26 @@ Page({
   },
 
   /**
-   * 点击商品事件
+   * 点击商品事件 - 直接进入购买流程（数量1个）
    */
   onProductTap(e) {
     const id = e.currentTarget.dataset.id;
+    // 从已加载的商品列表中查找该商品
+    const product = this.data.productList.find((p) => p._id === id);
+    if (!product) {
+      wx.showToast({ title: '商品信息错误', icon: 'none' });
+      return;
+    }
+    // 构造直接购买数据（数量为1）
+    wx.setStorageSync('directBuyItem', {
+      productId: product._id,
+      name: product.name,
+      price: product.price,
+      coverUrl: product.coverUrl,
+      count: 1,
+    });
     wx.navigateTo({
-      url: `/pages/product/detail/detail?id=${id}`,
+      url: '/pages/checkout/checkout?directBuy=1',
     });
   },
 
