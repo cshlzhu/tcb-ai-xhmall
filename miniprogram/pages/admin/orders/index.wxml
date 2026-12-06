@@ -1,60 +1,86 @@
 <!-- pages/admin/orders/index.wxml -->
 <view class="admin-orders">
-  <!-- 标题栏 -->
-  <view class="admin-header">
-    <text class="admin-title">订单管理</text>
-    <text class="admin-subtitle">共 {{orders.length}} 笔已支付订单</text>
+  <!-- 无权限 -->
+  <view class="empty-state" wx:if="{{forbidden}}">
+    <text class="empty-text">当前账号没有管理员权限</text>
   </view>
 
-  <!-- 订单列表 -->
-  <view class="order-container">
-    <block wx:if="{{!isLoading && orders.length > 0}}">
-      <view class="order-item" wx:for="{{orders}}" wx:key="_id">
-        <view class="order-header">
-          <view class="order-user">
-            <text class="user-label">用户</text>
-            <text class="user-id">{{item._openid}}</text>
-          </view>
-          <text class="order-time">{{item.createTimeFormatted}}</text>
-        </view>
+  <block wx:else>
+    <!-- 标题栏 -->
+    <view class="admin-header">
+      <text class="admin-title">{{showNeedManual ? '需人工处理' : '订单管理'}}</text>
+      <text class="admin-subtitle">共 {{orders.length}} 笔订单</text>
+    </view>
 
-        <view class="order-content" bindtap="viewOrderDetail" data-id="{{item._id}}">
-          <view class="goods-list">
-            <view class="goods-item" wx:for="{{item.items}}" wx:key="id" wx:for-item="goods">
-              <image class="goods-image" src="{{goods.coverUrl || '/images/default-product.png'}}" mode="aspectFill"></image>
-              <view class="goods-info">
-                <view class="goods-name">{{goods.name}}</view>
-                <view class="goods-price">
-                  <text class="price">¥{{goods.price}}</text>
-                  <text class="count">x{{goods.count}}</text>
+    <!-- 异常单提醒：关闭后支付、自动退款失败等，属于资金问题，必须显眼 -->
+    <view class="manual-banner" wx:if="{{needManualCount > 0 || showNeedManual}}" bindtap="toggleNeedManual">
+      <text class="manual-text">
+        {{showNeedManual ? '返回全部订单' : '有 ' + needManualCount + ' 笔订单需人工处理（退款异常）'}}
+      </text>
+      <text class="manual-action">{{showNeedManual ? '返回' : '查看'}}</text>
+    </view>
+
+    <!-- 订单列表 -->
+    <view class="order-container">
+      <block wx:if="{{!isLoading && orders.length > 0}}">
+        <view class="order-item" wx:for="{{orders}}" wx:key="_id">
+          <view class="order-header">
+            <view class="order-user">
+              <text class="user-label">{{item.address.name || '未填姓名'}}</text>
+              <text class="user-phone" wx:if="{{item.address.phone}}" data-phone="{{item.address.phone}}" bindtap="callBuyer">
+                {{item.address.phone}}
+              </text>
+            </view>
+            <text class="order-time">{{item.createTimeText}}</text>
+          </view>
+
+          <view class="order-content" bindtap="viewOrderDetail" data-id="{{item._id}}">
+            <view class="order-address" wx:if="{{item.address}}">
+              {{item.address.campus}} {{item.address.building}} {{item.address.room}} {{item.address.detail}}
+            </view>
+            <view class="goods-list">
+              <view class="goods-item" wx:for="{{item.items}}" wx:key="productId" wx:for-item="goods">
+                <image class="goods-image" src="{{goods.coverUrl || '/images/default-product.png'}}" mode="aspectFill"></image>
+                <view class="goods-info">
+                  <view class="goods-name">{{goods.name}}</view>
+                  <view class="goods-price">
+                    <text class="price">¥{{goods.priceText}}</text>
+                    <text class="count">x{{goods.count}}</text>
+                  </view>
                 </view>
               </view>
             </view>
           </view>
-        </view>
 
-        <view class="order-footer">
-          <view class="total-amount">
-            {{item.items.length}}件商品 合计：
-            <text class="amount">¥{{item.totalAmount}}</text>
+          <view class="order-footer">
+            <view class="total-amount">
+              <text class="status-tag">{{item.statusText}}</text>
+              {{item.items.length}}件商品 合计：
+              <text class="amount">¥{{item.finalPrice}}</text>
+            </view>
+            <view class="footer-actions">
+              <button class="action-btn" size="mini" data-id="{{item._id}}" bindtap="viewOrderDetail">详情</button>
+              <button
+                wx:if="{{item.status === 'PAID'}}"
+                class="action-btn primary"
+                size="mini"
+                data-id="{{item._id}}"
+                disabled="{{shippingId === item._id}}"
+                bindtap="shipOrder"
+              >{{shippingId === item._id ? '发货中' : '发货'}}</button>
+            </view>
           </view>
-          <button
-            class="action-btn primary"
-            size="mini"
-            data-id="{{item._id}}"
-            bindtap="viewOrderDetail"
-          >查看详情</button>
         </view>
+      </block>
+
+      <view class="empty-state" wx:elif="{{!isLoading && orders.length === 0}}">
+        <text class="empty-text">暂无订单</text>
       </view>
-    </block>
 
-    <view class="empty-state" wx:elif="{{!isLoading && orders.length === 0}}">
-      <text class="empty-text">暂无已支付订单</text>
+      <view class="loading-state" wx:if="{{isLoading}}">
+        <view class="loading-spinner"></view>
+        <text class="loading-text">加载中...</text>
+      </view>
     </view>
-
-    <view class="loading-state" wx:if="{{isLoading}}">
-      <view class="loading-spinner"></view>
-      <text class="loading-text">加载中...</text>
-    </view>
-  </view>
+  </block>
 </view>

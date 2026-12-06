@@ -12,10 +12,10 @@
     <view class="address-section" bindtap="chooseAddress">
       <view class="address-info" wx:if="{{address}}">
         <view class="user-info">
-          <text class="name">{{address.userName}}</text>
-          <text class="phone">{{address.telNumber}}</text>
+          <text class="name">{{addressName}}</text>
+          <text class="phone">{{addressPhone}}</text>
         </view>
-        <view class="address-detail">{{address.provinceName}}{{address.cityName}}{{address.countyName}}{{address.detailInfo}}</view>
+        <view class="address-detail">{{addressDetail}}</view>
       </view>
       <view class="no-address" wx:else>
         <text>请选择收货地址</text>

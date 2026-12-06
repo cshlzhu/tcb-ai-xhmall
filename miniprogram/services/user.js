@@ -86,52 +86,33 @@ export const updateUserInfo = async (userInfo) => {
 
 /**
  * 获取用户订单统计
- * PRIVATE 权限下自动按 _openid 过滤
+ * 状态枚举与订单服务保持一致：NOTPAY / PAID / SHIPPED / FINISHED
  */
 export const getOrderStats = async () => {
-	try {
-		if (!isCloudReady()) {
-			return { pendingPayment: 0, pendingDelivery: 0, pendingReceipt: 0, completed: 0 };
-		}
-		const { db } = getDb();
+  const empty = { pendingPayment: 0, pendingDelivery: 0, pendingReceipt: 0, completed: 0 };
+  try {
+    if (!isCloudReady()) return empty;
+    const { db } = getDb();
 
-		// PRIVATE 权限自动过滤当前用户订单
-		const { data } = await db
-			.collection('orders')
-			.get();
+    const countBy = async (status) => {
+      try {
+        const res = await db.collection('orders').where({ status }).count();
+        return res.total || 0;
+      } catch (error) {
+        return 0;
+      }
+    };
 
-		const stats = {
-			pendingPayment: 0,
-			pendingDelivery: 0,
-			pendingReceipt: 0,
-			completed: 0,
-		};
+    const [pendingPayment, pendingDelivery, pendingReceipt, completed] = await Promise.all([
+      countBy('NOTPAY'),
+      countBy('PAID'),
+      countBy('SHIPPED'),
+      countBy('FINISHED'),
+    ]);
 
-		data.forEach((order) => {
-			switch (order.status) {
-				case 'PENDING_PAYMENT':
-					stats.pendingPayment++;
-					break;
-				case 'PENDING_DELIVERY':
-					stats.pendingDelivery++;
-					break;
-				case 'PENDING_RECEIPT':
-					stats.pendingReceipt++;
-					break;
-				case 'COMPLETED':
-					stats.completed++;
-					break;
-			}
-		});
-
-		return stats;
-	} catch (error) {
-		console.error('获取订单统计失败：', error);
-		return {
-			pendingPayment: 0,
-			pendingDelivery: 0,
-			pendingReceipt: 0,
-			completed: 0,
-		};
-	}
+    return { pendingPayment, pendingDelivery, pendingReceipt, completed };
+  } catch (error) {
+    console.error('获取订单统计失败：', error);
+    return empty;
+  }
 };

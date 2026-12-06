@@ -4,6 +4,11 @@ Page({
   data: {
     addresses: [],
     loading: true,
+    selectMode: false, // 从结算页进来时为 true，点击地址即选中返回
+  },
+
+  onLoad(options) {
+    this.setData({ selectMode: !!(options && options.select) });
   },
 
   onShow() {
@@ -48,6 +53,31 @@ Page({
     const hours = String(d.getHours()).padStart(2, '0');
     const minutes = String(d.getMinutes()).padStart(2, '0');
     return `${month}-${day} ${hours}:${minutes}`;
+  },
+
+  // 点击地址卡片：选择模式下选中并返回，否则进入编辑
+  onCardTap(e) {
+    const { id } = e.currentTarget.dataset;
+    if (!this.data.selectMode) {
+      this.navigateToEdit(e);
+      return;
+    }
+
+    const address = this.data.addresses.find((item) => item._id === id);
+    if (!address) {
+      wx.showToast({ title: '地址已失效，请刷新', icon: 'none' });
+      return;
+    }
+
+    wx.setStorageSync('selectedAddress', {
+      _id: address._id,
+      name: address.name,
+      phone: address.phone,
+      campus: address.campus,
+      building: address.building,
+      room: address.room,
+    });
+    wx.navigateBack();
   },
 
   // 跳转到添加地址页

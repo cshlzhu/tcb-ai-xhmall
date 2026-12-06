@@ -1,4 +1,8 @@
 // pages/order/detail/index.js
+import { formatOrder, buildStatusSteps } from '../../../utils/order';
+
+const PAID_STATUS = ['PAID', 'SHIPPED', 'FINISHED'];
+
 Page({
   /**
    * 页面的初始数据
@@ -7,284 +11,187 @@ Page({
     orderId: '',
     order: null,
     isLoading: true,
-    paymentEnabled: true,
-    statusSteps: []
+    statusSteps: [],
   },
 
   /**
    * 生命周期函数--监听页面加载
    */
-  onLoad: function (options) {
-    const app = getApp();
-    this.setData({ paymentEnabled: app.globalData.paymentEnabled });
-    if (options.id) {
-      this.setData({
-        orderId: options.id
-      });
-      this.loadOrderDetail();
-    } else {
-      wx.showToast({
-        title: '订单ID不存在',
-        icon: 'none'
-      });
-      setTimeout(() => {
-        wx.navigateBack();
-      }, 1500);
+  onLoad: function(options) {
+    if (!options.id) {
+      wx.showToast({ title: '订单ID不存在', icon: 'none' });
+      setTimeout(() => wx.navigateBack(), 1500);
+      return;
     }
+    this.setData({ orderId: options.id });
+    this.loadOrderDetail();
+  },
+
+  onShow: function() {
+    // 从支付流程返回时刷新状态
+    if (this.data.orderId) this.loadOrderDetail();
   },
 
   /**
-   * 加载订单详情
+   * 加载订单详情（云函数校验归属，避免越权读取）
    */
-  loadOrderDetail: function () {
+  async loadOrderDetail() {
     this.setData({ isLoading: true });
-    
-    const db = wx.cloud.database();
-    db.collection('orders')
-      .doc(this.data.orderId)
-      .get()
-      .then(res => {
-        if (!res.data) {
-          throw new Error('订单不存在');
-        }
-        
-        // 格式化订单数据
-        const order = {
-          ...res.data,
-          statusText: this.getStatusText(res.data.status),
-          createTimeFormatted: this.formatDate(res.data.createTime),
-          payTimeFormatted: res.data.payTime ? this.formatDate(res.data.payTime) : '',
-          shipTimeFormatted: res.data.shipTime ? this.formatDate(res.data.shipTime) : '',
-          completeTimeFormatted: res.data.completeTime ? this.formatDate(res.data.completeTime) : '',
-          totalAmount: res.data.totalAmount / 100 // 转换为元
-        };
-        
-        // 生成订单状态步骤
-        const statusSteps = this.generateStatusSteps(order);
-        
-        this.setData({
-          order,
-          statusSteps,
-          isLoading: false
-        });
-      })
-      .catch(err => {
-        console.error('获取订单详情失败', err);
-        wx.showToast({
-          title: err.message || '获取订单详情失败',
-          icon: 'none'
-        });
-        this.setData({ isLoading: false });
+
+    try {
+      const res = await wx.cloud.callFunction({
+        name: 'wxpayFunctions',
+        data: { type: 'order_get', data: { orderId: this.data.orderId } },
       });
-  },
 
-  /**
-   * 生成订单状态步骤
-   */
-  generateStatusSteps: function (order) {
-    const steps = [
-      {
-        title: '下单',
-        desc: `${order.createTimeFormatted}`,
-        status: 'finish'
-      },
-      {
-        title: '付款',
-        desc: order.payTime ? `${order.payTimeFormatted}` : '等待付款',
-        status: order.status === 'NOTPAY' ? 'wait' : 'finish'
-      },
-      {
-        title: '发货',
-        desc: order.shipTime ? `${order.shipTimeFormatted}` : '等待发货',
-        status: ['NOTPAY', 'PAID'].includes(order.status) ? 'wait' : 'finish'
-      },
-      {
-        title: '收货',
-        desc: order.completeTime ? `${order.completeTimeFormatted}` : '等待收货',
-        status: order.status === 'FINISHED' ? 'finish' : 'wait'
+      const result = (res && res.result) || {};
+      if (!result.success || !result.order) {
+        throw new Error(result.message || '订单不存在');
       }
-    ];
-    
-    return steps;
-  },
 
-  /**
-   * 获取订单状态文本
-   */
-  getStatusText: function (status) {
-    const statusTextMap = {
-      'NOTPAY': '待付款',
-      'PAID': '待发货',
-      'SHIPPED': '待收货',
-      'FINISHED': '已完成',
-      'CLOSED': '已关闭'
-    };
-    return statusTextMap[status] || '未知状态';
-  },
-
-  /**
-   * 格式化日期
-   */
-  formatDate: function (date) {
-    if (!date) return '';
-    
-    if (typeof date === 'string') {
-      date = new Date(date);
+      const order = formatOrder(result.order);
+      this.setData({
+        order,
+        statusSteps: buildStatusSteps(order),
+        isLoading: false,
+      });
+    } catch (err) {
+      console.error('获取订单详情失败', err);
+      wx.showToast({ title: err.message || '获取订单详情失败', icon: 'none' });
+      this.setData({ isLoading: false, order: null });
     }
-    
-    const year = date.getFullYear();
-    const month = (date.getMonth() + 1).toString().padStart(2, '0');
-    const day = date.getDate().toString().padStart(2, '0');
-    const hour = date.getHours().toString().padStart(2, '0');
-    const minute = date.getMinutes().toString().padStart(2, '0');
-    
-    return `${year}-${month}-${day} ${hour}:${minute}`;
   },
 
   /**
    * 复制订单号
    */
-  copyOrderId: function () {
+  copyOrderId: function() {
+    const order = this.data.order;
+    if (!order) return;
     wx.setClipboardData({
-      data: this.data.order.outTradeNo || this.data.orderId,
-      success: () => {
-        wx.showToast({
-          title: '复制成功',
-          icon: 'success'
-        });
-      }
+      data: order.outTradeNo || order._id,
+      success: () => wx.showToast({ title: '复制成功', icon: 'success' }),
     });
   },
 
   /**
-   * 继续支付
+   * 继续支付：复用原商户单号，不新建订单
    */
-  continuePay: function () {
-    if (!this.data.order || this.data.order.status !== 'NOTPAY') {
-      return;
+  async continuePay() {
+    const order = this.data.order;
+    if (!order || order.status !== 'NOTPAY') return;
+
+    wx.showLoading({ title: '正在获取支付信息', mask: true });
+
+    try {
+      const res = await wx.cloud.callFunction({
+        name: 'wxpayFunctions',
+        data: { type: 'order_repay', data: { orderId: order._id } },
+      });
+      const result = (res && res.result) || {};
+      if (!result.success) {
+        throw new Error(result.message || '获取支付参数失败');
+      }
+
+      wx.hideLoading();
+      await this.requestPayment(result.payment);
+      wx.showToast({ title: '支付成功', icon: 'success' });
+      await this.waitForPaid(order._id);
+      this.loadOrderDetail();
+    } catch (err) {
+      wx.hideLoading();
+      const cancelled = String((err && err.errMsg) || '').includes('cancel');
+      wx.showToast({ title: cancelled ? '已取消支付' : err.message || '支付失败', icon: 'none' });
+      if (!cancelled) this.loadOrderDetail();
     }
-    
-    wx.showLoading({
-      title: '正在获取支付信息',
-    });
-    
-    // 调用云函数重新获取支付参数
-    wx.cloud.callFunction({
-      name: 'wxpayFunctions',
-      data: {
-        type: 'wxpay_order',
-        data: {
-          outTradeNo: this.data.order.outTradeNo,
-          totalAmount: this.data.order.totalAmount * 100, // 转换为分
-          description: this.data.order.description,
-          orderId: this.data.orderId
-        }
-      }
-    })
-    .then(res => {
-      wx.hideLoading();
-      
-      if (!res.result || !res.result.success) {
-        throw new Error(res.result?.message || '获取支付参数失败');
-      }
-      
-      // 发起支付
-      const payment = res.result.paymentParams;
-      wx.requestPayment({
-        ...payment,
-        signType: 'RSA',
-        success: () => {
-          wx.showToast({
-            title: '支付成功',
-            icon: 'success',
-            success: () => {
-              // 刷新订单详情
-              this.loadOrderDetail();
-            }
-          });
-        },
-        fail: (err) => {
-          console.error('支付失败', err);
-          if (err.errMsg !== 'requestPayment:fail cancel') {
-            wx.showToast({
-              title: '支付失败',
-              icon: 'none'
-            });
-          }
-        }
-      });
-    })
-    .catch(err => {
-      wx.hideLoading();
-      console.error('获取支付参数失败', err);
-      wx.showToast({
-        title: err.message || '获取支付参数失败',
-        icon: 'none'
-      });
-    });
   },
 
   /**
    * 确认收货
    */
-  confirmReceive: function () {
-    if (!this.data.order || this.data.order.status !== 'SHIPPED') {
-      return;
-    }
-    
+  confirmReceive: function() {
+    const order = this.data.order;
+    if (!order || order.status !== 'SHIPPED') return;
+
     wx.showModal({
       title: '确认收货',
       content: '确认已收到商品吗？',
-      success: (res) => {
-        if (res.confirm) {
-          wx.showLoading({
-            title: '处理中',
-          });
-          
-          // 调用云函数更新订单状态
-          wx.cloud.callFunction({
+      success: async (res) => {
+        if (!res.confirm) return;
+
+        wx.showLoading({ title: '处理中', mask: true });
+        try {
+          const result = await wx.cloud.callFunction({
             name: 'wxpayFunctions',
-            data: {
-              type: 'update_order_status',
-              data: {
-                orderId: this.data.orderId,
-                status: 'FINISHED',
-                completeTime: new Date()
-              }
-            }
-          })
-          .then(res => {
-            wx.hideLoading();
-            
-            if (!res.result || !res.result.success) {
-              throw new Error(res.result?.message || '确认收货失败');
-            }
-            
-            wx.showToast({
-              title: '确认收货成功',
-              icon: 'success',
-              success: () => {
-                // 刷新订单详情
-                this.loadOrderDetail();
-              }
-            });
-          })
-          .catch(err => {
-            wx.hideLoading();
-            console.error('确认收货失败', err);
-            wx.showToast({
-              title: err.message || '确认收货失败',
-              icon: 'none'
-            });
+            data: { type: 'order_confirm', data: { orderId: order._id } },
           });
+          const payload = (result && result.result) || {};
+          if (!payload.success) throw new Error(payload.message || '确认收货失败');
+
+          wx.hideLoading();
+          wx.showToast({ title: '确认收货成功', icon: 'success' });
+          this.loadOrderDetail();
+        } catch (err) {
+          wx.hideLoading();
+          wx.showToast({ title: err.message || '确认收货失败', icon: 'none' });
         }
+      },
+    });
+  },
+
+  /**
+   * 调起微信支付
+   * @param {Object} payment
+   * @returns {Promise<void>}
+   */
+  requestPayment(payment) {
+    return new Promise((resolve, reject) => {
+      if (!payment || !payment.package || !payment.paySign) {
+        reject(new Error('支付参数缺失，请稍后重试'));
+        return;
       }
+      wx.requestPayment({
+        timeStamp: payment.timeStamp,
+        nonceStr: payment.nonceStr,
+        package: payment.package,
+        signType: payment.signType || 'RSA',
+        paySign: payment.paySign,
+        success: resolve,
+        fail: reject,
+      });
+    });
+  },
+
+  /**
+   * 等待支付回调落库
+   * @param {string} orderId
+   */
+  async waitForPaid(orderId) {
+    for (let i = 0; i < 5; i += 1) {
+      try {
+        const res = await wx.cloud.callFunction({
+          name: 'wxpayFunctions',
+          data: { type: 'order_get', data: { orderId } },
+        });
+        const order = res.result && res.result.order;
+        if (order && PAID_STATUS.includes(order.status)) return true;
+      } catch (err) {
+        console.error('查询支付结果失败', err);
+      }
+      await new Promise((r) => setTimeout(r, 800));
+    }
+    return false;
+  },
+
+  navigateBack() {
+    wx.navigateBack({
+      fail: () => wx.redirectTo({ url: '/pages/order/list/index' }),
     });
   },
 
   onShareAppMessage() {
     return {
-      title: '我的小程序',
+      title: '校园商城 · 我的订单',
       path: `/pages/order/detail/index?id=${this.data.orderId}`,
     };
   },
@@ -292,8 +199,7 @@ Page({
   /**
    * 下拉刷新
    */
-  onPullDownRefresh: function () {
-    this.loadOrderDetail();
-    wx.stopPullDownRefresh();
+  onPullDownRefresh: function() {
+    this.loadOrderDetail().then(() => wx.stopPullDownRefresh());
   },
-})
+});

@@ -11,7 +11,6 @@ Page({
     isLoggingIn: false,
     needNickname: false,
     isAdmin: false,
-    paymentEnabled: false,
     orderStats: {
       pendingPayment: 0,
       pendingDelivery: 0,
@@ -21,9 +20,6 @@ Page({
   },
 
   onShow() {
-    const app = getApp();
-    this.setData({ paymentEnabled: app.globalData.paymentEnabled });
-
     const savedInfo = wx.getStorageSync('userInfo') || {};
     const hasRealNickname = savedInfo.nickName && savedInfo.nickName !== '微信用户';
 
@@ -81,16 +77,12 @@ Page({
     }
   },
 
-  // 检查当前用户是否为管理员
+  // 检查当前用户是否为管理员（身份由云函数上下文决定，前端不再传 openid）
   async checkAdmin() {
-    const userInfo = this.data.userInfo || wx.getStorageSync('userInfo') || {};
-    const openid = userInfo._openid;
-    if (!openid) return;
-
     try {
       const res = await wx.cloud.callFunction({
         name: 'wxpayFunctions',
-        data: { type: 'check_admin', data: { openid } }
+        data: { type: 'check_admin', data: {} },
       });
       const isAdmin = (res.result && res.result.isAdmin) || false;
       this.setData({ isAdmin });
@@ -210,27 +202,21 @@ Page({
 
   // ========== 导航 ==========
 
-  // 支付功能开关
-  onPaymentSwitch(e) {
-    const enabled = e.detail.value;
-    const app = getApp();
-    app.globalData.paymentEnabled = enabled;
-    wx.setStorageSync('paymentEnabled', enabled);
-    this.setData({ paymentEnabled: enabled });
-
-    wx.showToast({
-      title: enabled ? '支付功能已开启' : '支付功能已关闭',
-      icon: 'none',
-    });
-  },
-
   navigateToOrderList(e) {
     if (!this.data.isLoggedIn) {
       this.promptLogin();
       return;
     }
     const type = e.currentTarget.dataset.type;
-    wx.navigateTo({ url: `/pages/order/list/index?type=${type}` });
+    const tabMap = {
+      all: 0,
+      'pending-payment': 1,
+      'pending-delivery': 2,
+      'pending-receipt': 3,
+      completed: 4,
+    };
+    const tab = tabMap[type] === undefined ? 0 : tabMap[type];
+    wx.navigateTo({ url: `/pages/order/list/index?tab=${tab}` });
   },
 
   navigateToAdmin() {

@@ -1,0 +1,10 @@
+{
+  "name": "orderAutoClose",
+  "version": "1.0.0",
+  "description": "未支付订单超时自动关闭（定时触发器）",
+  "main": "index.js",
+  "license": "ISC",
+  "dependencies": {
+    "wx-server-sdk": "~2.4.0"
+  }
+}

@@ -370,6 +370,7 @@ wx.cloud.init({
 1. 在微信开发者工具中，右键点击 `cloudfunctions` 下各个云函数文件夹
 2. 选择"上传并部署：云端安装依赖（不上传node_modules）"
 3. 等待部署完成
+4. `orderAutoClose` 部署完成后，到云开发控制台「云函数 → orderAutoClose → 触发器」确认 `autoCloseTimer`（每 5 分钟）已创建；没有就手动按 `config.json` 里的 cron 补一条
 
 依赖会在云函数部署时自动安装。
 
@@ -402,8 +403,12 @@ wx.cloud.init({
 │   ├── wxpayFunctions/               # 微信支付云函数
 │   │   ├── index.js                  # 支付逻辑处理
 │   │   └── package.json              # 依赖配置
-│   └── wxpay_transaction_callback/   # 支付回调云函数
-│       ├── index.js                  # 回调处理逻辑
+│   ├── wxpay_transaction_callback/   # 支付回调云函数
+│   │   ├── index.js                  # 回调处理逻辑（关闭后支付会自动退款）
+│   │   └── package.json              # 依赖配置
+│   └── orderAutoClose/               # 超时未支付订单自动关闭（定时触发器，每 5 分钟）
+│       ├── index.js                  # 查微信侧状态 → 补入账 / 关单
+│       ├── config.json               # 定时触发器配置
 │       └── package.json              # 依赖配置
 ├── miniprogram/                      # 小程序前端目录
 │   ├── app.js                        # 小程序入口文件

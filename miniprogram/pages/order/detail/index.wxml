@@ -37,12 +37,12 @@
   <view class="goods-section">
     <view class="section-title">商品信息</view>
     <view class="goods-list">
-      <view class="goods-item" wx:for="{{order.items}}" wx:key="id">
+      <view class="goods-item" wx:for="{{order.items}}" wx:key="productId">
         <image class="goods-image" src="{{item.coverUrl || '/images/default-product.png'}}" mode="aspectFill"></image>
         <view class="goods-info">
           <view class="goods-name">{{item.name}}</view>
           <view class="goods-price">
-            <text class="price">¥{{item.price}}</text>
+            <text class="price">¥{{item.priceText}}</text>
             <text class="count">x{{item.count}}</text>
           </view>
         </view>
@@ -63,19 +63,19 @@
       </view>
       <view class="info-item">
         <text class="info-label">创建时间</text>
-        <text class="info-value">{{order.createTimeFormatted}}</text>
+        <text class="info-value">{{order.createTimeText}}</text>
       </view>
       <view class="info-item" wx:if="{{order.payTime}}">
         <text class="info-label">支付时间</text>
-        <text class="info-value">{{order.payTimeFormatted}}</text>
+        <text class="info-value">{{order.payTimeText}}</text>
       </view>
       <view class="info-item" wx:if="{{order.shipTime}}">
         <text class="info-label">发货时间</text>
-        <text class="info-value">{{order.shipTimeFormatted}}</text>
+        <text class="info-value">{{order.shipTimeText}}</text>
       </view>
       <view class="info-item" wx:if="{{order.completeTime}}">
         <text class="info-label">完成时间</text>
-        <text class="info-value">{{order.completeTimeFormatted}}</text>
+        <text class="info-value">{{order.completeTimeText}}</text>
       </view>
       <view class="info-item" wx:if="{{order.remark}}">
         <text class="info-label">订单备注</text>
@@ -90,11 +90,11 @@
     <view class="price-list">
       <view class="price-item">
         <text class="price-label">商品总价</text>
-        <text class="price-value">¥{{order.totalPrice}}</text>
+        <text class="price-value">¥{{order.goodsAmountText}}</text>
       </view>
-      <view class="price-item" wx:if="{{order.deliveryFee}}">
+      <view class="price-item" wx:if="{{order.hasDeliveryFee}}">
         <text class="price-label">配送费</text>
-        <text class="price-value">¥{{order.deliveryFee}}</text>
+        <text class="price-value">¥{{order.deliveryFeeText}}</text>
       </view>
       <view class="price-item total">
         <text class="price-label">实付款</text>
@@ -105,7 +105,7 @@
 
   <!-- 底部操作栏 -->
   <view class="footer-actions">
-    <block wx:if="{{order.status === 'NOTPAY' && paymentEnabled}}">
+    <block wx:if="{{order.status === 'NOTPAY'}}">
       <button class="action-btn primary" bindtap="continuePay">继续支付</button>
     </block>
     <block wx:elif="{{order.status === 'SHIPPED'}}">
