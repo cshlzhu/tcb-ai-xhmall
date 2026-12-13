@@ -77,6 +77,13 @@
       </view>
     </block>
 
+    <!-- 加载失败：把真实原因显示出来，并提供重试 -->
+    <view class="error-state" wx:if="{{!isLoading && errorText}}">
+      <image class="empty-icon" src="/images/empty-order.png" mode="aspectFit"></image>
+      <text class="error-text">{{errorText}}</text>
+      <view class="retry-btn" bindtap="loadOrders">重新加载</view>
+    </view>
+
     <!-- 空状态 -->
     <view class="empty-state" wx:elif="{{!isLoading && orders.length === 0}}">
       <image class="empty-icon" src="/images/empty-order.png" mode="aspectFit"></image>

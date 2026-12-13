@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+  body{width:375px;background:#F4F8FE}
+  .statusbar{height:24px;background:#3d94f5}
+  .navbar{height:44px;background:#3d94f5;color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;position:relative}
+  .capsule{position:absolute;right:8px;top:8px;width:78px;height:28px;border-radius:14px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;letter-spacing:2px}
+  .container{padding:0 0 20px}
+  .user-card{padding:22px 16px 32px;border-radius:0 0 18px 18px;background:linear-gradient(145deg,#3d94f5,#1e7be5 55%,#1668c9)}
+  .user-info{display:flex;align-items:center}
+  .avatar{width:59px;height:59px;border-radius:50%;margin-right:14px;border:2px solid rgba(255,255,255,.65);background:#fff url('../../miniprogram/images/default-avatar.png') center/cover}
+  .nick{font-size:18px;font-weight:600;color:#fff}
+  .order-card{margin:-22px 12px 0;padding:13px 12px 6px;border-radius:13px;background:#fff;box-shadow:0 4px 12px rgba(30,100,180,.1)}
+  .ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+  .ch .t{font-size:15px;font-weight:600;color:#16202b}
+  .ch .v{font-size:12px;color:#8a94a6}
+  .os{display:flex;justify-content:space-between;padding:4px 0 7px}
+  .si{width:25%;display:flex;flex-direction:column;align-items:center}
+  .si img{width:29px;height:29px;margin-bottom:5px}
+  .si span{font-size:12px;color:#5d6b7d}
+  .badge{position:relative}
+  .badge b{position:absolute;top:-5px;right:-6px;background:#ff4d4f;color:#fff;font-size:10px;min-width:16px;height:16px;line-height:16px;text-align:center;border-radius:8px;padding:0 3px;font-weight:400}
+  .grid{display:flex;flex-wrap:wrap;margin:10px 12px 0;padding:9px 5px;border-radius:12px;background:#fff;box-shadow:0 3px 10px rgba(30,123,229,.08)}
+  .gi{width:33.33%;display:flex;flex-direction:column;align-items:center;padding:13px 0}
+  .gi img{width:29px;height:29px;margin-bottom:7px}
+  .gi span{font-size:12px;color:#5d6b7d}
+  .logout{margin:22px 12px 0;height:46px;line-height:46px;text-align:center;background:#fff;color:#e0575b;font-size:14px;border-radius:23px;box-shadow:0 3px 10px rgba(30,123,229,.08)}
+  .tabbar{position:sticky;bottom:0;display:flex;background:#fff;height:52px;border-top:1px solid #f2f5f9}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:#9AA6B8;gap:2px}
+  .tab.on{color:#1E7BE5}
+  .tab img{width:22px;height:22px}
+</style>
+</head>
+<body>
+  <div class="statusbar"></div>
+  <div class="navbar">我的<div class="capsule">··· ◉</div></div>
+  <div class="container">
+    <div class="user-card">
+      <div class="user-info">
+        <div class="avatar"></div>
+        <div class="nick">点击登录</div>
+      </div>
+    </div>
+
+    <div class="order-card">
+      <div class="ch"><div class="t">我的订单</div><div class="v">查看全部 ›</div></div>
+      <div class="os">
+        <div class="si"><div class="badge"><img src="../../miniprogram/images/mine/pending-payment.png"><b>1</b></div><span>待付款</span></div>
+        <div class="si"><img src="../../miniprogram/images/mine/pending-delivery.png"><span>待发货</span></div>
+        <div class="si"><img src="../../miniprogram/images/mine/pending-receipt.png"><span>待收货</span></div>
+        <div class="si"><img src="../../miniprogram/images/mine/completed.png"><span>已完成</span></div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="gi"><img src="../../miniprogram/images/icons/address.png"><span>地址管理</span></div>
+      <div class="gi"><img src="../../miniprogram/images/icons/settings.png"><span>设置</span></div>
+      <div class="gi"><img src="../../miniprogram/images/icons/admin.png"><span>管理员</span></div>
+    </div>
+
+    <div class="logout">退出登录</div>
+  </div>
+
+  <div class="tabbar">
+    <div class="tab"><img src="../../miniprogram/images/home.png">首页</div>
+    <div class="tab"><img src="../../miniprogram/images/order.png">订单</div>
+    <div class="tab"><img src="../../miniprogram/images/cart.png">购物车</div>
+    <div class="tab on"><img src="../../miniprogram/images/user-active.png">我的</div>
+  </div>
+</body>
+</html>

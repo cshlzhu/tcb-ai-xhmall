@@ -12,5 +12,7 @@
     "van-stepper": "@vant/weapp/stepper/index",
     "van-tab": "@vant/weapp/tab/index",
     "van-tabs": "@vant/weapp/tabs/index"
-  }
+  },
+  "backgroundColor": "#F4F8FE",
+  "backgroundTextStyle": "dark"
 }

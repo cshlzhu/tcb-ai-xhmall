@@ -1,95 +1,45 @@
 // 导入服务
-import {
-  getSwiperList
-} from '../../services/swiper';
-import {
-  getCategoryList
-} from '../../services/category';
-import {
-  getProductList
-} from '../../services/product';
+import { getProductList } from '../../services/product';
+import { addToCart } from '../../services/cart';
+import { refreshCartBadge } from '../../utils/tabbar';
 
 Page({
-  /**
-   * 页面的初始数据
-   */
   data: {
-    swiperList: [], // 轮播图数据
-    categoryList: [], // 分类数据
-    productList: [], // 商品数据
-    pageSize: 10, // 每页商品数量
-    pageNum: 1, // 当前页码
-    isLoading: false, // 是否正在加载
-    hasMore: true, // 是否有更多数据
+    heroImage: '/images/home/hero-water.jpg',
+    // 分类入口：kw 用于关键词搜索，cat 为分类名兜底（后台分类名可能不同）
+    catCards: [
+      { key: 'drinks', name: '饮品', kw: '饮料', cat: '饮品', image: '/images/home/cat-drinks.jpg' },
+      { key: 'snacks', name: '零食', kw: '零食', cat: '零食', image: '/images/home/cat-snacks.jpg' },
+      { key: 'daily', name: '日用品', kw: '日用', cat: '日用品', image: '/images/home/cat-daily.jpg' },
+    ],
+    productList: [],
+    pageSize: 10,
+    pageNum: 1,
+    isLoading: false,
+    hasMore: true,
+    adding: false,
   },
 
-  /**
-   * 生命周期函数--监听页面加载
-   */
   onLoad: function () {
     this.loadAllData();
   },
 
+  onShow: function () {
+    refreshCartBadge();
+  },
+
   /**
-   * 加载所有数据
+   * 加载首页数据
    */
   async loadAllData() {
-    wx.showLoading({
-      title: '加载中',
-    });
-
+    wx.showLoading({ title: '加载中' });
     try {
-      // 并行加载轮播图和分类数据
-      await Promise.all([this.loadSwiperData(), this.loadCategoryData()]);
-
-      // 加载商品数据
-      await this.loadProductData();
+      await this.loadProductData(true);
     } catch (error) {
       console.error('加载数据失败:', error);
-      wx.showToast({
-        title: '加载数据失败',
-        icon: 'none',
-      });
+      wx.showToast({ title: '加载数据失败', icon: 'none' });
     } finally {
       wx.hideLoading();
-    }
-  },
-
-  /**
-   * 加载轮播图数据
-   */
-  async loadSwiperData() {
-    try {
-      const result = await getSwiperList();
-      // 按照sort字段排序
-      const sortedList = result.sort((a, b) => a.sort - b.sort);
-      this.setData({
-        swiperList: sortedList.concat([{
-          imageUrl: 'https://cdn.pixabay.com/photo/2015/04/23/22/00/tree-736885_1280.jpg'
-        }]),
-      });
-    } catch (error) {
-      console.error('加载轮播图失败:', error);
-      throw error;
-    }
-  },
-
-  /**
-   * 加载分类数据
-   */
-  async loadCategoryData() {
-    try {
-      const result = await getCategoryList();
-      // 按照sort字段排序
-      const sortedList = result.sort((a, b) => a.sort - b.sort);
-      // 只显示前8个分类
-      const limitedList = sortedList.slice(0, 8);
-      this.setData({
-        categoryList: limitedList,
-      });
-    } catch (error) {
-      console.error('加载分类失败:', error);
-      throw error;
     }
   },
 
@@ -101,23 +51,15 @@ Page({
       return;
     }
 
-    this.setData({
-      isLoading: true,
-    });
+    this.setData({ isLoading: true });
 
     try {
-      // 如果是刷新，重置页码
       const pageNum = isRefresh ? 1 : this.data.pageNum;
-      console.log({
-        pageNum
-      });
-
       const result = await getProductList({
         pageNum,
         pageSize: this.data.pageSize,
       });
 
-      // 更新商品列表
       const newList = isRefresh ? result : [...this.data.productList, ...result];
 
       this.setData({
@@ -127,70 +69,77 @@ Page({
       });
     } catch (error) {
       console.error('加载商品失败:', error);
-      wx.showToast({
-        title: '加载商品失败',
-        icon: 'none',
-      });
+      wx.showToast({ title: '加载商品失败', icon: 'none' });
     } finally {
-      this.setData({
-        isLoading: false,
-      });
-
-      // 如果是下拉刷新，停止下拉刷新动画
+      this.setData({ isLoading: false });
       if (isRefresh) {
         wx.stopPullDownRefresh();
       }
     }
   },
 
-  /**
-   * 页面相关事件处理函数--监听用户下拉动作
-   */
   onPullDownRefresh: function () {
     this.loadAllData();
   },
 
-  /**
-   * 页面上拉触底事件的处理函数
-   */
   onReachBottom: function () {
     this.loadProductData();
   },
 
   /**
-   * 点击轮播图事件
+   * 立即订水 → 订水专区
    */
-  onSwiperTap(e) {
-    const item = e.currentTarget.dataset.item;
-    if (item.jumpPath) {
-      wx.navigateTo({
-        url: item.jumpPath,
-      });
-    }
-  },
-
-  /**
-   * 点击分类事件
-   */
-  onCategoryTap(e) {
-    const category = e.currentTarget.dataset.category;
+  goWaterZone() {
     wx.navigateTo({
-      url: `/pages/category/category?id=${category._id}&name=${category.name}`,
+      url: `/pages/category/category?title=${encodeURIComponent('订水专区')}&kw=${encodeURIComponent('水')}`,
     });
   },
 
   /**
-   * 点击商品事件 - 直接进入购买流程（数量1个）
+   * 分类入口
    */
-  onProductTap(e) {
+  onCategoryTap(e) {
+    const { kw, title, cat } = e.currentTarget.dataset;
+    if (!kw) return;
+    wx.navigateTo({
+      url: `/pages/category/category?title=${encodeURIComponent(title)}&kw=${encodeURIComponent(kw)}&cat=${encodeURIComponent(cat || '')}`,
+    });
+  },
+
+  /**
+   * 加入购物车
+   */
+  async onAddCart(e) {
+    if (this.data.adding) return;
     const id = e.currentTarget.dataset.id;
-    // 从已加载的商品列表中查找该商品
     const product = this.data.productList.find((p) => p._id === id);
     if (!product) {
       wx.showToast({ title: '商品信息错误', icon: 'none' });
       return;
     }
-    // 构造直接购买数据（数量为1）
+
+    this.setData({ adding: true });
+    try {
+      await addToCart(product, 1);
+      wx.showToast({ title: '已加入购物车', icon: 'none' });
+      refreshCartBadge();
+    } catch (error) {
+      wx.showToast({ title: '加入失败，请重试', icon: 'none' });
+    } finally {
+      this.setData({ adding: false });
+    }
+  },
+
+  /**
+   * 点击商品 → 直接购买（数量 1）
+   */
+  onProductTap(e) {
+    const id = e.currentTarget.dataset.id;
+    const product = this.data.productList.find((p) => p._id === id);
+    if (!product) {
+      wx.showToast({ title: '商品信息错误', icon: 'none' });
+      return;
+    }
     wx.setStorageSync('directBuyItem', {
       productId: product._id,
       name: product.name,
@@ -198,23 +147,20 @@ Page({
       coverUrl: product.coverUrl,
       count: 1,
     });
-    wx.navigateTo({
-      url: '/pages/checkout/checkout?directBuy=1',
-    });
+    wx.navigateTo({ url: '/pages/checkout/checkout?directBuy=1' });
   },
 
-  /**
-   * 跳转到搜索页
-   */
+  onCouponTap() {
+    wx.showToast({ title: '优惠券功能即将上线', icon: 'none' });
+  },
+
   goToSearch() {
-    wx.navigateTo({
-      url: '/pages/search/search',
-    });
+    wx.navigateTo({ url: '/pages/search/search' });
   },
 
   onShareAppMessage() {
     return {
-      title: '我的小程序',
+      title: '校园送水 · 宿舍订水 30 分钟送达',
       path: '/pages/index/index',
     };
   },

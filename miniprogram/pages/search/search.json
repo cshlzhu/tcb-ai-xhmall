@@ -1,5 +1,7 @@
 {
   "navigationBarTitleText": "商品搜索",
   "enablePullDownRefresh": false,
-  "usingComponents": {}
+  "usingComponents": {},
+  "backgroundColor": "#F4F8FE",
+  "backgroundTextStyle": "dark"
 }

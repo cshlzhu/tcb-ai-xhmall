@@ -1,0 +1,40 @@
+{
+  "envId": "cloud1-3gilug07b1c4acc4",
+  "functionRoot": "./cloudfunctions",
+  "functions": [
+    {
+      "name": "getOpenId",
+      "timeout": 10,
+      "runtime": "Nodejs16.13",
+      "installDependency": true
+    },
+    {
+      "name": "wxpayFunctions",
+      "timeout": 20,
+      "runtime": "Nodejs16.13",
+      "installDependency": true,
+      "description": "订单聚合路由：下单/查询/发货/退款/管理端"
+    },
+    {
+      "name": "wxpay_transaction_callback",
+      "timeout": 10,
+      "runtime": "Nodejs16.13",
+      "installDependency": true,
+      "description": "微信支付回调入账"
+    },
+    {
+      "name": "orderAutoClose",
+      "timeout": 20,
+      "runtime": "Nodejs16.13",
+      "installDependency": true,
+      "description": "超时未支付自动关单（定时触发）",
+      "triggers": [
+        {
+          "name": "autoCloseTimer",
+          "type": "timer",
+          "config": "0 */5 * * * * *"
+        }
+      ]
+    }
+  ]
+}

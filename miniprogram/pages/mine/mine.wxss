@@ -1,16 +1,15 @@
 .container {
-  padding: 0;
-  background-color: #f7f7f7;
+  padding: 0 0 40rpx;
+  background-color: #f4f8fe;
   min-height: 100vh;
+  box-sizing: border-box;
 }
 
-/* 用户信息卡片样式 */
+/* 用户信息卡片：水蓝渐变头部 */
 .user-card {
-  background-color: #ffffff;
-  padding: 30rpx;
-  margin-bottom: 20rpx;
-  border-radius: 0 0 16rpx 16rpx;
-  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+  padding: 44rpx 32rpx 64rpx;
+  border-radius: 0 0 36rpx 36rpx;
+  background: linear-gradient(145deg, #3d94f5 0%, #1e7be5 55%, #1668c9 100%);
 }
 
 .user-info {
@@ -35,11 +34,12 @@
 }
 
 .avatar {
-  width: 120rpx;
-  height: 120rpx;
+  width: 118rpx;
+  height: 118rpx;
   border-radius: 50%;
-  margin-right: 30rpx;
-  border: 2rpx solid #f0f0f0;
+  margin-right: 28rpx;
+  border: 4rpx solid rgba(255, 255, 255, 0.65);
+  background-color: #ffffff;
 }
 
 .user-detail {
@@ -48,56 +48,56 @@
 
 .login-hint {
   font-size: 36rpx;
-  font-weight: 500;
-  color: #333;
+  font-weight: 600;
+  color: #ffffff;
 }
 
 .nickname-display {
   font-size: 36rpx;
-  font-weight: 500;
-  color: #333;
+  font-weight: 600;
+  color: #ffffff;
 }
 
 .nickname-input {
-  font-size: 36rpx;
-  font-weight: 500;
-  color: #333;
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #ffffff;
   width: 100%;
   padding: 0;
   background: transparent;
 }
 
 .nickname-input::placeholder {
-  color: #999;
+  color: rgba(255, 255, 255, 0.72);
   font-weight: 400;
-  font-size: 28rpx;
+  font-size: 26rpx;
 }
 
-/* 订单状态卡片样式 */
+/* 订单状态卡片 */
 .order-card {
+  margin: -44rpx 24rpx 0;
+  padding: 26rpx 24rpx 12rpx;
+  border-radius: 26rpx;
   background-color: #ffffff;
-  padding: 30rpx;
-  margin: 20rpx 0;
-  border-radius: 16rpx;
-  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+  box-shadow: 0 8rpx 24rpx rgba(30, 100, 180, 0.1);
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 30rpx;
+  margin-bottom: 18rpx;
 }
 
 .title {
-  font-size: 32rpx;
-  font-weight: 500;
-  color: #333;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #16202b;
 }
 
 .view-all {
-  font-size: 26rpx;
-  color: #999;
+  font-size: 24rpx;
+  color: #8a94a6;
   display: flex;
   align-items: center;
 }
@@ -109,7 +109,7 @@
 .order-status {
   display: flex;
   justify-content: space-between;
-  padding: 10rpx 0;
+  padding: 8rpx 0 14rpx;
 }
 
 .status-item {
@@ -125,8 +125,8 @@
 }
 
 .status-icon {
-  width: 60rpx;
-  height: 60rpx;
+  width: 58rpx;
+  height: 58rpx;
 }
 
 .badge {
@@ -134,7 +134,7 @@
   top: -10rpx;
   right: -10rpx;
   background-color: #ff4d4f;
-  color: white;
+  color: #ffffff;
   font-size: 20rpx;
   min-width: 32rpx;
   height: 32rpx;
@@ -146,16 +146,16 @@
 
 .status-text {
   font-size: 24rpx;
-  color: #666;
+  color: #5d6b7d;
 }
 
 /* 支付开关卡片 */
 .payment-switch-card {
+  margin: 20rpx 24rpx 0;
+  padding: 24rpx 28rpx;
+  border-radius: 24rpx;
   background-color: #ffffff;
-  padding: 24rpx 30rpx;
-  margin: 20rpx 0;
-  border-radius: 16rpx;
-  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+  box-shadow: 0 6rpx 20rpx rgba(30, 123, 229, 0.08);
 }
 
 .switch-row {
@@ -171,24 +171,25 @@
 
 .switch-label {
   font-size: 30rpx;
-  color: #333;
+  color: #22303f;
   font-weight: 500;
 }
 
 .switch-desc {
   font-size: 22rpx;
-  color: #999;
+  color: #97a5b8;
   margin-top: 6rpx;
 }
 
-/* 功能入口网格样式 */
+/* 功能入口网格 */
 .function-grid {
   display: flex;
   flex-wrap: wrap;
+  margin: 20rpx 24rpx 0;
+  padding: 18rpx 10rpx;
+  border-radius: 24rpx;
   background-color: #ffffff;
-  padding: 20rpx;
-  border-radius: 16rpx;
-  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+  box-shadow: 0 6rpx 20rpx rgba(30, 123, 229, 0.08);
 }
 
 .grid-item {
@@ -196,30 +197,29 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 30rpx 0;
+  padding: 26rpx 0;
 }
 
 .grid-icon {
-  width: 60rpx;
-  height: 60rpx;
-  margin-bottom: 16rpx;
+  width: 58rpx;
+  height: 58rpx;
+  margin-bottom: 14rpx;
 }
 
 .grid-text {
-  font-size: 26rpx;
-  color: #666;
+  font-size: 24rpx;
+  color: #5d6b7d;
 }
 
-/* 退出登录按钮样式 */
+/* 退出登录 */
 .logout-button {
-  margin: 60rpx auto;
-  width: 90%;
-  height: 88rpx;
-  line-height: 88rpx;
+  margin: 44rpx 24rpx 0;
+  height: 92rpx;
+  line-height: 92rpx;
   text-align: center;
   background-color: #ffffff;
-  color: #ff4d4f;
-  font-size: 30rpx;
-  border-radius: 44rpx;
-  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.05);
+  color: #e0575b;
+  font-size: 28rpx;
+  border-radius: 46rpx;
+  box-shadow: 0 6rpx 20rpx rgba(30, 123, 229, 0.08);
 }

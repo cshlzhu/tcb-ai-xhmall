@@ -58,7 +58,7 @@
     <van-cell center title="设为默认地址">
       <van-switch
         checked="{{form.isDefault}}"
-        active-color="#6A5ACD"
+        active-color="#1E7BE5"
         bind:input="onDefaultChange"
         slot="right-icon"
       />

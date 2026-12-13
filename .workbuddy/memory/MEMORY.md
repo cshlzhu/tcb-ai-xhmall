@@ -15,3 +15,12 @@
 - 订单状态枚举：`NOTPAY / PAID / SHIPPED / FINISHED / CLOSED / REFUNDED`（代码里是 FINISHED，不是 DONE）。
 - 管理端鉴权：只认 `getWXContext().OPENID` + `admins` 集合，绝不接受前端传 openid。
 - 配置集合 `config` 文档 `_id='app'`；流水集合 `payments`；管理员 `admins`。
+
+## 云函数部署（重要，别再踩坑）
+
+- **不要用微信开发者工具 CLI 部署含子目录的云函数**：它把任务转给 IDE 主进程打包，遇到子目录必报
+  `EISDIR: illegal operation on a directory, read`；同一通道还会报 `getCloudAPISignedHeader failed: 41002`。
+- **统一用 `node scripts/deploy-functions.js`**（内部走官方 `@cloudbase/cli` 的 `fn deploy --deployMode zip`），
+  函数清单与 envId 在 `cloudbaserc.json`，`orderAutoClose` 的 5 分钟定时触发器也登记在里面。
+- 首次/失效后登录：`npx @cloudbase/cli login --flow web`（device flow 在本机会被判定过期）。
+- 环境 ID：`cloud1-3gilug07b1c4acc4`（ap-shanghai，Nodejs16.13）。

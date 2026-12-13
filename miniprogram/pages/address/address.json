@@ -5,5 +5,7 @@
     "van-icon": "@vant/weapp/icon/index",
     "van-dialog": "@vant/weapp/dialog/index"
   },
-  "navigationBarTitleText": "地址管理"
+  "navigationBarTitleText": "地址管理",
+  "backgroundColor": "#F4F8FE",
+  "backgroundTextStyle": "dark"
 }

@@ -54,3 +54,7 @@ cloudfunctions/**/.env
 # 其他
 .tmp/
 temp/
+# 本地部署工具与临时产物
+.workbuddy/tools/
+.workbuddy/verify_dl/
+.workbuddy/fn_detail.json

@@ -3,6 +3,7 @@
   "usingComponents": {},
   "navigationBarBackgroundColor": "#ffffff",
   "navigationBarTextStyle": "black",
-  "backgroundColor": "#f8f8f8",
-  "enablePullDownRefresh": false
+  "backgroundColor": "#F4F8FE",
+  "enablePullDownRefresh": false,
+  "backgroundTextStyle": "dark"
 }

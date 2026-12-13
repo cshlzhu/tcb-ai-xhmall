@@ -2,6 +2,7 @@
 //
 // 管理端订单：鉴权由云函数负责（requireAdmin），前端只负责展示与触发发货。
 import { formatOrder } from '../../../utils/order';
+import { callWxpayFunction } from '../../../utils/cloud';
 
 Page({
   data: {
@@ -37,19 +38,7 @@ Page({
     if (status) payload.status = status;
 
     try {
-      const res = await wx.cloud.callFunction({
-        name: 'wxpayFunctions',
-        data: { type: 'order_list_admin', data: payload },
-      });
-
-      const result = (res && res.result) || {};
-      if (!result.success) {
-        if (result.code === 'FORBIDDEN') {
-          this.setData({ forbidden: true, orders: [], isLoading: false });
-          return;
-        }
-        throw new Error(result.message || '加载失败');
-      }
+      const result = await callWxpayFunction('order_list_admin', payload);
 
       this.setData({
         orders: (result.orders || []).map(formatOrder),
@@ -60,6 +49,11 @@ Page({
       });
     } catch (err) {
       console.error('加载订单失败', err);
+      // 非管理员：不弹错误，直接展示无权限占位
+      if (err && err.code === 'FORBIDDEN') {
+        this.setData({ forbidden: true, orders: [], isLoading: false });
+        return;
+      }
       wx.showToast({ title: err.message || '加载失败', icon: 'none' });
       this.setData({ isLoading: false });
     }
@@ -98,12 +92,7 @@ Page({
         wx.showLoading({ title: '提交中', mask: true });
 
         try {
-          const result = await wx.cloud.callFunction({
-            name: 'wxpayFunctions',
-            data: { type: 'order_ship', data: { orderId } },
-          });
-          const payload = (result && result.result) || {};
-          if (!payload.success) throw new Error(payload.message || '发货失败');
+          await callWxpayFunction('order_ship', { orderId });
 
           wx.hideLoading();
           wx.showToast({ title: '已发货', icon: 'success' });

@@ -1,7 +1,7 @@
 /* pages/admin/orders/index.wxss */
 .admin-orders {
   min-height: 100vh;
-  background-color: #f5f5f5;
+  background-color: #f4f8fe;
   padding-bottom: 30rpx;
 }
 
@@ -217,7 +217,7 @@
 /* 收货人电话（可点击拨打） */
 .user-phone {
   font-size: 24rpx;
-  color: #6A5ACD;
+  color: #1E7BE5;
   text-decoration: underline;
 }
 

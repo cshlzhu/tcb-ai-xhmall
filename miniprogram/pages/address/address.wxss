@@ -1,6 +1,6 @@
 .container {
   min-height: 100vh;
-  background-color: #f5f5f5;
+  background-color: #f4f8fe;
   padding-bottom: 120rpx;
 }
 
@@ -46,7 +46,7 @@
 }
 
 .address-card.is-default {
-  border-left: 6rpx solid #6A5ACD;
+  border-left: 6rpx solid #1E7BE5;
 }
 
 .card-main {
@@ -134,7 +134,7 @@
 }
 
 .action-btn.set-default {
-  color: #6A5ACD;
+  color: #1E7BE5;
 }
 
 .action-btn.edit {
@@ -165,5 +165,5 @@
   background-color: #F4F2FF;
   border-radius: 12rpx;
   font-size: 24rpx;
-  color: #6A5ACD;
+  color: #1E7BE5;
 }

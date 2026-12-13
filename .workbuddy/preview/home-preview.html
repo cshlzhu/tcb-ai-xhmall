@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  html, body { width: 375px; background: #F4F8FE; }
+  .phone { width: 375px; }
+  .statusbar { height: 24px; background: #dceeff; }
+  .navbar { height: 44px; background: #dceeff; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; color: #1B2733; position: relative; }
+  .capsule { position: absolute; right: 8px; top: 8px; width: 78px; height: 28px; border-radius: 14px; background: rgba(255,255,255,.55); border: 1px solid rgba(0,0,0,.08); display:flex; align-items:center; justify-content:center; font-size:9px; color:#333; letter-spacing:2px;}
+
+  .hero { position: relative; height: 360px; overflow: hidden; }
+  .hero img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .veil { position: absolute; inset: 0; background: linear-gradient(180deg,#dceeff 0%, rgba(220,238,255,.72) 9%, rgba(224,240,255,.28) 22%, rgba(255,255,255,0) 42%, rgba(244,248,254,0) 74%, rgba(244,248,254,.86) 93%, #f4f8fe 100%); }
+
+  .search { position: absolute; left: 14px; right: 14px; top: 12px; height: 38px; border-radius: 19px; background: rgba(255,255,255,.9); box-shadow: 0 2px 8px rgba(30,100,180,.1); display:flex; align-items:center; padding: 0 13px; }
+  .search .ico { width: 13px; height: 13px; border: 2px solid #8A9AB0; border-radius: 50%; position: relative; }
+  .search .ico::after { content:''; position:absolute; width:6px; height:2px; background:#8A9AB0; transform: rotate(45deg); right: -4px; bottom: -1px; border-radius:1px;}
+  .search .ph { margin-left: 8px; font-size: 13px; color: #97a5b8; }
+
+  .cta { position: absolute; left: 18px; top: 36%; height: 43px; padding: 0 9px 0 17px; border-radius: 21.5px; background: linear-gradient(135deg,#3d94f5,#1e7be5); box-shadow: 0 6px 14px rgba(22,104,201,.32); display:flex; align-items:center; }
+  .cta .t { font-size: 16px; font-weight: 600; color: #fff; letter-spacing: 1px; }
+  .cta .a { width: 27px; height: 27px; margin-left: 6px; border-radius: 50%; background: rgba(255,255,255,.22); color:#fff; display:flex; align-items:center; justify-content:center; font-size:16px; line-height:1; }
+
+  .promise { position: absolute; left: 18px; bottom: 15px; display:flex; align-items:center; padding: 5px 11px; border-radius: 12px; background: rgba(255,255,255,.78); box-shadow: 0 2px 7px rgba(30,100,180,.08); font-size: 11px; color:#2f7fd0; }
+  .promise .dot { color:#a8c4e2; margin: 0 4px; }
+
+  .coupon { margin: -4px 14px 0; padding: 11px 13px; border-radius: 12px; background: linear-gradient(120deg,#eff7ff,#e2f0ff); border: 1px solid rgba(30,123,229,.1); display:flex; align-items:center; justify-content:space-between; }
+  .coupon .l { display:flex; align-items:center; }
+  .coupon .ic { width: 22px; height: 22px; border-radius: 5px; background: linear-gradient(135deg,#38bdf8,#1e7be5); color:#fff; font-size:11px; display:flex; align-items:center; justify-content:center; margin-right:7px; }
+  .coupon .tt { font-size:14px; font-weight:600; color:#1668c9; }
+  .coupon .ss { font-size:11px; color:#7fa8d4; margin-left:7px; }
+  .coupon .r { font-size:12px; color:#1e7be5; }
+
+  .cats { display:flex; justify-content:space-between; margin: 12px 14px 0; }
+  .cat { position: relative; width: 109px; padding: 8px 8px 9px; border-radius: 13px; background:#fff; box-shadow: 0 3px 10px rgba(30,123,229,.08); }
+  .cat img { width: 100%; height: 95px; border-radius: 9px; object-fit: contain; background:#fbfdff; display:block; }
+  .cat-foot { display:flex; align-items:center; margin-top:5px; }
+  .cat .n { flex:1; font-size:13px; font-weight:600; color:#22303f; text-align:center; }
+  .cat .p { width:23px; height:23px; flex-shrink:0; border-radius:50%; background:linear-gradient(135deg,#38bdf8,#1e7be5); color:#fff; font-size:17px; line-height:1; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 7px rgba(30,123,229,.3); }
+
+  .feed { margin: 17px 14px 0; }
+  .fh { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .fh .l { display:flex; align-items:center; }
+  .fh .bar { width:4px; height:15px; border-radius:2px; background: linear-gradient(180deg,#38bdf8,#1e7be5); margin-right:6px; }
+  .fh .t { font-size:16px; font-weight:700; color:#16202b; }
+  .fh .s { font-size:11px; color:#9aa6b8; }
+  .grid { display:flex; flex-wrap:wrap; justify-content:space-between; }
+  .item { width: 168.5px; margin-bottom:10px; border-radius:12px; background:#fff; box-shadow:0 3px 10px rgba(30,123,229,.08); overflow:hidden; }
+  .item .ib { height:150px; background:#f7fbff; }
+  .item .ib img { width:100%; height:100%; object-fit:cover; }
+  .item .inf { padding: 8px 9px 10px; }
+  .item .nm { font-size:13px; line-height:1.42; color:#22303f; height:37px; overflow:hidden; }
+  .item .bot { display:flex; align-items:flex-end; justify-content:space-between; margin-top:4px; }
+  .item .pr { display:flex; align-items:baseline; color:#1e7be5; font-weight:700; }
+  .item .pr .u { font-size:11px; }
+  .item .pr .nu { font-size:18px; margin-left:1px; }
+  .item .add { width:26px; height:26px; border-radius:50%; background:linear-gradient(135deg,#38bdf8,#1e7be5); color:#fff; display:flex; align-items:center; justify-content:center; font-size:17px; box-shadow:0 3px 7px rgba(30,123,229,.28); }
+  .item .sl { display:block; margin-top:3px; font-size:10px; color:#a4b0c2; }
+
+  .tabbar { position: sticky; bottom: 0; display:flex; background:#fff; height: 52px; border-top: 1px solid #f2f5f9; }
+  .tab { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:10px; color:#9AA6B8; gap: 2px;}
+  .tab.on { color:#1E7BE5; }
+  .tab img { width: 22px; height: 22px; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="statusbar"></div>
+  <div class="navbar">校园送水<div class="capsule">···  ◉</div></div>
+
+  <div class="hero">
+    <img src="../../miniprogram/images/home/hero-water.jpg" />
+    <div class="veil"></div>
+    <div class="search"><div class="ico"></div><div class="ph">搜索饮用水、零食、日用品</div></div>
+    <div class="cta"><span class="t">立即订水</span><div class="a">›</div></div>
+    <div class="promise">30分钟送达<span class="dot">·</span>空桶免费回收<span class="dot">·</span>满 2 桶免配送</div>
+  </div>
+
+  <div class="coupon">
+    <div class="l"><div class="ic">券</div><div class="tt">领优惠券</div><div class="ss">新用户立减 5 元</div></div>
+    <div class="r">去领取 ›</div>
+  </div>
+
+  <div class="cats">
+    <div class="cat"><img src="../../miniprogram/images/home/cat-drinks.jpg"><div class="cat-foot"><span class="n">饮品</span><div class="p">+</div></div></div>
+    <div class="cat"><img src="../../miniprogram/images/home/cat-snacks.jpg"><div class="cat-foot"><span class="n">零食</span><div class="p">+</div></div></div>
+    <div class="cat"><img src="../../miniprogram/images/home/cat-daily.jpg"><div class="cat-foot"><span class="n">日用品</span><div class="p">+</div></div></div>
+  </div>
+
+  <div class="feed">
+    <div class="fh"><div class="l"><div class="bar"></div><div class="t">为你推荐</div></div><div class="s">热销精选</div></div>
+    <div class="grid">
+      <div class="item">
+        <div class="ib"><img src="../../miniprogram/images/home/hero-water.jpg"></div>
+        <div class="inf"><div class="nm">怡宝 18.9L 桶装水 饮用天然水</div>
+          <div class="bot"><div class="pr"><span class="u">¥</span><span class="nu">18</span></div><div class="add">+</div></div>
+          <span class="sl">已售 328 件</span></div>
+      </div>
+      <div class="item">
+        <div class="ib"><img src="../../miniprogram/images/home/cat-drinks.jpg"></div>
+        <div class="inf"><div class="nm">康师傅冰红茶 500ml</div>
+          <div class="bot"><div class="pr"><span class="u">¥</span><span class="nu">4</span></div><div class="add">+</div></div>
+          <span class="sl">已售 120 件</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabbar">
+    <div class="tab on"><img src="../../miniprogram/images/home-active.png">首页</div>
+    <div class="tab"><img src="../../miniprogram/images/order.png">订单</div>
+    <div class="tab"><img src="../../miniprogram/images/cart.png">购物车</div>
+    <div class="tab"><img src="../../miniprogram/images/user.png">我的</div>
+  </div>
+</div>
+</body>
+</html>

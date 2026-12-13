@@ -37,7 +37,7 @@
           wx:for="{{product.categories}}" 
           wx:key="index"
           type="primary" 
-          color="#6A5ACD" 
+          color="#1E7BE5" 
           plain
           custom-class="category-tag"
         >{{item}}</van-tag>

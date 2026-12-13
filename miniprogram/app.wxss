@@ -1,10 +1,17 @@
 /**app.wxss**/
 page {
-  --primary-color: #6A5ACD;
-  --secondary-color: #9370DB;
-  --text-color: #333333;
-  --light-text: #888888;
-  --background: #F5F5F5;
+  /* 水蓝主题：送水场景的清爽配色 */
+  --primary-color: #1E7BE5;
+  --primary-deep: #1668C9;
+  --primary-light: #38BDF8;
+  --primary-soft: #E8F2FF;
+  --secondary-color: #38BDF8;
+  --text-color: #1B2733;
+  --text-sub: #7A8799;
+  --light-text: #8A94A6;
+  --background: #F4F8FE;
+  --card-bg: #FFFFFF;
+  --card-shadow: 0 6rpx 20rpx rgba(30, 123, 229, 0.08);
   --white: #FFFFFF;
   
   background-color: var(--background);
@@ -161,7 +168,7 @@ page {
 }
 
 .badge-primary {
-  background-color: rgba(106, 90, 205, 0.2);
+  background-color: rgba(30, 123, 229, 0.2);
   color: var(--primary-color);
 }
 

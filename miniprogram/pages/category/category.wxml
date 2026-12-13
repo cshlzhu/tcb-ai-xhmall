@@ -1,0 +1,52 @@
+<!-- pages/category/category.wxml -->
+<view class="page">
+  <view class="banner">
+    <view class="banner-title">{{title}}</view>
+    <view class="banner-sub">校园直送 · 下单后 30 分钟送达宿舍</view>
+  </view>
+
+  <view class="grid" wx:if="{{products.length > 0}}">
+    <view
+      class="item"
+      wx:for="{{products}}"
+      wx:key="_id"
+      data-id="{{item._id}}"
+      bindtap="onProductTap"
+    >
+      <view class="item-img-box">
+        <image class="item-img" src="{{item.coverUrl}}" mode="aspectFill"></image>
+      </view>
+      <view class="item-info">
+        <text class="item-name">{{item.name}}</text>
+        <view class="item-bottom">
+          <view class="item-price">
+            <text class="unit">¥</text>
+            <text class="num">{{item.price}}</text>
+          </view>
+          <view class="item-add" catchtap="onAddCart" data-id="{{item._id}}">
+            <text>+</text>
+          </view>
+        </view>
+        <text class="item-sales">已售 {{item.sales || 0}} 件</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:elif="{{!isLoading}}">
+    <view class="empty-icon">🫗</view>
+    <text class="empty-text">这个分类还没有商品</text>
+    <view class="empty-btn" bindtap="goHome">去首页看看</view>
+  </view>
+
+  <view class="state">
+    <block wx:if="{{isLoading}}">
+      <text>加载中…</text>
+    </block>
+    <block wx:elif="{{products.length > 0 && hasMore}}">
+      <text>上拉加载更多</text>
+    </block>
+    <block wx:elif="{{products.length > 0}}">
+      <text>— 已经到底了 —</text>
+    </block>
+  </view>
+</view>

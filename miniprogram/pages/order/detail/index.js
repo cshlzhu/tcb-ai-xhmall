@@ -1,5 +1,6 @@
 // pages/order/detail/index.js
 import { formatOrder, buildStatusSteps } from '../../../utils/order';
+import { callWxpayFunction } from '../../../utils/cloud';
 
 const PAID_STATUS = ['PAID', 'SHIPPED', 'FINISHED'];
 
@@ -39,14 +40,9 @@ Page({
     this.setData({ isLoading: true });
 
     try {
-      const res = await wx.cloud.callFunction({
-        name: 'wxpayFunctions',
-        data: { type: 'order_get', data: { orderId: this.data.orderId } },
-      });
-
-      const result = (res && res.result) || {};
-      if (!result.success || !result.order) {
-        throw new Error(result.message || '订单不存在');
+      const result = await callWxpayFunction('order_get', { orderId: this.data.orderId });
+      if (!result.order) {
+        throw new Error('订单不存在或已被删除');
       }
 
       const order = formatOrder(result.order);
@@ -84,14 +80,7 @@ Page({
     wx.showLoading({ title: '正在获取支付信息', mask: true });
 
     try {
-      const res = await wx.cloud.callFunction({
-        name: 'wxpayFunctions',
-        data: { type: 'order_repay', data: { orderId: order._id } },
-      });
-      const result = (res && res.result) || {};
-      if (!result.success) {
-        throw new Error(result.message || '获取支付参数失败');
-      }
+      const result = await callWxpayFunction('order_repay', { orderId: order._id });
 
       wx.hideLoading();
       await this.requestPayment(result.payment);
@@ -121,12 +110,7 @@ Page({
 
         wx.showLoading({ title: '处理中', mask: true });
         try {
-          const result = await wx.cloud.callFunction({
-            name: 'wxpayFunctions',
-            data: { type: 'order_confirm', data: { orderId: order._id } },
-          });
-          const payload = (result && result.result) || {};
-          if (!payload.success) throw new Error(payload.message || '确认收货失败');
+          await callWxpayFunction('order_confirm', { orderId: order._id });
 
           wx.hideLoading();
           wx.showToast({ title: '确认收货成功', icon: 'success' });
@@ -169,11 +153,8 @@ Page({
   async waitForPaid(orderId) {
     for (let i = 0; i < 5; i += 1) {
       try {
-        const res = await wx.cloud.callFunction({
-          name: 'wxpayFunctions',
-          data: { type: 'order_get', data: { orderId } },
-        });
-        const order = res.result && res.result.order;
+        const result = await callWxpayFunction('order_get', { orderId });
+        const order = result.order;
         if (order && PAID_STATUS.includes(order.status)) return true;
       } catch (err) {
         console.error('查询支付结果失败', err);
@@ -185,7 +166,8 @@ Page({
 
   navigateBack() {
     wx.navigateBack({
-      fail: () => wx.redirectTo({ url: '/pages/order/list/index' }),
+      // 订单列表已是底部导航页，不能用 redirectTo，改用 switchTab
+      fail: () => wx.switchTab({ url: '/pages/order/list/index' }),
     });
   },
 

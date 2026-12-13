@@ -1,33 +1,48 @@
 {
   "pages": [
     "pages/index/index",
+    "pages/order/list/index",
+    "pages/cart/cart",
+    "pages/mine/mine",
+    "pages/category/category",
     "pages/search/search",
     "pages/product/detail/detail",
-    "pages/mine/mine",
-    "pages/cart/cart",
     "pages/checkout/checkout",
-    "pages/order/list/index",
     "pages/order/detail/index",
     "pages/address/address",
     "pages/address/edit/index",
     "pages/admin/orders/index"
   ],
   "window": {
-    "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#6A5ACD",
-    "navigationBarTitleText": "小程序+云开发空白项目",
-    "navigationBarTextStyle": "white"
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTitleText": "校园送水",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F4F8FE"
   },
   "tabBar": {
-    "color": "#999999",
-    "selectedColor": "#6A5ACD",
+    "color": "#9AA6B8",
+    "selectedColor": "#1E7BE5",
     "backgroundColor": "#ffffff",
+    "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/index/index",
         "text": "首页",
         "iconPath": "images/home.png",
         "selectedIconPath": "images/home-active.png"
+      },
+      {
+        "pagePath": "pages/order/list/index",
+        "text": "订单",
+        "iconPath": "images/order.png",
+        "selectedIconPath": "images/order-active.png"
+      },
+      {
+        "pagePath": "pages/cart/cart",
+        "text": "购物车",
+        "iconPath": "images/cart.png",
+        "selectedIconPath": "images/cart-active.png"
       },
       {
         "pagePath": "pages/mine/mine",
@@ -57,4 +72,4 @@
     "van-cell": "@vant/weapp/cell/index",
     "van-cell-group": "@vant/weapp/cell-group/index"
   }
-} 
+}

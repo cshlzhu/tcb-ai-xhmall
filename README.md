@@ -2,6 +2,18 @@
 
 一个基于微信小程序 + 腾讯云开发（CloudBase）的完整开发模板，提供了云开发核心功能演示和最佳实践，帮助开发者快速构建小程序云端应用。
 
+## 🚰 首页改版说明（校园送水主题）
+
+当前首页已按送水场景重做，整体切换为「水蓝」主题：
+
+- **首图区**：`pages/index/index.wxml` 中 720rpx 高的大首图（`images/home/hero-water.jpg`），叠加搜索栏、「立即订水」按钮与送水承诺条。换图只需替换该 jpg（建议 1125×922 左右、比例约 1.22:1）。
+- **分类入口**：饮品 / 零食 / 日用品 三张卡片，图片在 `images/home/cat-*.jpg`；关键词与分类兜底配置在 `pages/index/index.js` 的 `catCards` 中。
+- **底部导航**：`app.json` tabBar 改为「首页 / 订单 / 购物车 / 我的」四个入口，`pages/order/list/index` 与 `pages/cart/cart` 从此是 tab 页。
+  - tab 页之间只能用 `wx.switchTab` 跳转；「我的」页跳订单状态时先用 `wx.setStorageSync('orderListTab', n)` 传参数，订单页 `onShow` 读取。
+- **购物车角标**：`utils/tabbar.js` 的 `refreshCartBadge()`，首页 / 分类页 / 购物车页在 `onShow` 调用。
+- **分类商品列表页**：`pages/category/category`，入参 `?title=xx&kw=关键词&cat=分类名`，关键词查不到时按分类名兜底查询。
+- **主题色**：`app.wxss` 顶部 CSS 变量（`--primary-color: #1E7BE5` 等），改色只改这一处 + 各页少量渐变。
+
 ## 💻 效果演示
 
 <img src="./miniprogram/images/readme.png" style="width: 500px" />
@@ -388,6 +400,24 @@ wx.cloud.init({
 3. **部署云函数**
    - 右键 `cloudfunctions/getOpenId` 文件夹
    - 选择"上传并部署：云端安装依赖"
+
+   **含子目录的云函数（如 `wxpayFunctions`）不要用开发者工具 CLI 部署**：IDE 打包时会报
+   `EISDIR: illegal operation on a directory, read`。改用仓库自带脚本（走官方 CloudBase CLI，zip 直传）：
+
+   ```bash
+   # 首次使用先登录一次（浏览器授权，凭证存 ~/.config/.cloudbase/auth.json）
+   npx @cloudbase/cli login --flow web
+
+   # 部署全部云函数（读取 cloudbaserc.json）
+   node scripts/deploy-functions.js
+
+   # 只部署某个 / 只同步触发器
+   node scripts/deploy-functions.js wxpayFunctions
+   node scripts/deploy-functions.js orderAutoClose --triggers
+   ```
+
+   `cloudbaserc.json` 里登记了 4 个函数（`getOpenId`、`wxpayFunctions`、
+   `wxpay_transaction_callback`、`orderAutoClose`）以及 `orderAutoClose` 每 5 分钟的定时触发器。
 
 4. **预览测试**
    - 点击开发工具中的"预览"按钮

@@ -1,6 +1,6 @@
 /* pages/order/detail/index.wxss */
 page {
-  background-color: #f5f5f5;
+  background-color: #f4f8fe;
   padding-bottom: 120rpx;
 }
 

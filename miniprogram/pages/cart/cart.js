@@ -53,6 +53,14 @@ Page({
 			});
 
 			this.calculateTotal();
+
+			// 同步底部导航角标
+			const totalCount = cartItems.reduce((sum, item) => sum + (item.count || 0), 0);
+			if (totalCount > 0) {
+				wx.setTabBarBadge({ index: 2, text: totalCount > 99 ? '99+' : String(totalCount) });
+			} else {
+				wx.removeTabBarBadge({ index: 2 });
+			}
 		} catch (error) {
 			console.error('加载购物车失败', error);
 			wx.showToast({
@@ -284,6 +292,15 @@ Page({
 		// 跳转到结算页面
 		wx.navigateTo({
 			url: '/pages/checkout/checkout',
+		});
+	},
+
+	/**
+	 * 去首页逛逛
+	 */
+	goHome: function () {
+		wx.switchTab({
+			url: '/pages/index/index',
 		});
 	},
 });

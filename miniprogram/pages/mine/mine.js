@@ -3,6 +3,7 @@ import {
   updateUserInfo,
   getOrderStats
 } from '../../services/user';
+import { callWxpayFunction } from '../../utils/cloud';
 
 Page({
   data: {
@@ -80,12 +81,8 @@ Page({
   // 检查当前用户是否为管理员（身份由云函数上下文决定，前端不再传 openid）
   async checkAdmin() {
     try {
-      const res = await wx.cloud.callFunction({
-        name: 'wxpayFunctions',
-        data: { type: 'check_admin', data: {} },
-      });
-      const isAdmin = (res.result && res.result.isAdmin) || false;
-      this.setData({ isAdmin });
+      const result = await callWxpayFunction('check_admin', {});
+      this.setData({ isAdmin: !!result.isAdmin });
     } catch (error) {
       console.error('检查管理员状态失败:', error);
       this.setData({ isAdmin: false });
@@ -216,7 +213,9 @@ Page({
       completed: 4,
     };
     const tab = tabMap[type] === undefined ? 0 : tabMap[type];
-    wx.navigateTo({ url: `/pages/order/list/index?tab=${tab}` });
+    // 订单页已是底部导航页：先记录目标状态，再 switchTab
+    wx.setStorageSync('orderListTab', tab);
+    wx.switchTab({ url: '/pages/order/list/index' });
   },
 
   navigateToAdmin() {

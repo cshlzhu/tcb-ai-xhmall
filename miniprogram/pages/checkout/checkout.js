@@ -5,6 +5,8 @@
 // 2. 云函数统一落单 + 统一下单，返回 wx.requestPayment 所需参数
 // 3. 支付成功后以服务端回调为准，前端轮询订单状态，不再自行判定"已支付"
 
+import { callWxpayFunction } from '../../utils/cloud';
+
 const DEFAULT_RULES = { deliveryFee: 200, freeDeliveryThreshold: 1990, minGoodsAmount: 500 };
 
 Page({
@@ -250,11 +252,8 @@ Page({
     const paidStatus = ['PAID', 'SHIPPED', 'FINISHED'];
     for (let i = 0; i < 6; i += 1) {
       try {
-        const res = await wx.cloud.callFunction({
-          name: 'wxpayFunctions',
-          data: { type: 'order_get', data: { orderId } },
-        });
-        const order = res.result && res.result.order;
+        const result = await callWxpayFunction('order_get', { orderId });
+        const order = result.order;
         if (order && paidStatus.includes(order.status)) return true;
       } catch (err) {
         console.error('查询支付结果失败', err);
@@ -299,24 +298,12 @@ Page({
 
     let created = null;
     try {
-      const res = await wx.cloud.callFunction({
-        name: 'wxpayFunctions',
-        data: {
-          type: 'order_create',
-          data: {
-            items,
-            address: this.data.address,
-            remark: this.data.remark,
-            cartItemIds,
-          },
-        },
+      created = await callWxpayFunction('order_create', {
+        items,
+        address: this.data.address,
+        remark: this.data.remark,
+        cartItemIds,
       });
-
-      const result = (res && res.result) || {};
-      if (!result.success) {
-        throw new Error(result.message || '下单失败');
-      }
-      created = result;
     } catch (err) {
       wx.hideLoading();
       this.setData({ isSubmitting: false });
