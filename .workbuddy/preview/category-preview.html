@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  html, body { width: 375px; background: #F4F8FE; }
+  .phone { width: 375px; position: relative; }
+  .statusbar { height: 24px; background: #ffffff; }
+  .navbar { height: 44px; background: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 600; color: #1B2733; position: relative; border-bottom: 1px solid #f0f2f5; }
+  .back { position: absolute; left: 12px; font-size: 20px; color:#333; }
+  .capsule { position: absolute; right: 8px; top: 8px; width: 78px; height: 28px; border-radius: 14px; background: rgba(255,255,255,.9); border: 1px solid rgba(0,0,0,.08); display:flex; align-items:center; justify-content:center; font-size:9px; color:#333; }
+
+  .body { display: flex; min-height: 640px; }
+  .sidebar { width: 90px; background:#eef3fa; flex: 0 0 90px; }
+  .side-tab { position: relative; height: 54px; display:flex; align-items:center; justify-content:center; font-size:13px; color:#6b7a8f; }
+  .side-tab.active { background:#fff; color:#1e7be5; font-weight:700; }
+  .side-tab.active::before { content:''; position:absolute; left:0; top:50%; transform:translateY(-50%); width:3px; height:22px; border-radius:0 3px 3px 0; background:#1e7be5; }
+
+  .content { flex:1; padding: 10px 12px 20px; }
+  .grid { display:flex; flex-wrap:wrap; justify-content:space-between; }
+  .item { width: calc(50% - 5px); margin-bottom: 10px; border-radius: 10px; background:#fff; box-shadow:0 3px 10px rgba(30,123,229,.08); overflow:hidden; }
+  .item .img { width:100%; height:130px; object-fit:cover; background:#f7fbff; display:block; }
+  .info { padding: 7px 8px 9px; }
+  .name { font-size:12px; line-height:1.42; color:#22303f; height:34px; overflow:hidden; }
+  .bottom { display:flex; align-items:flex-end; justify-content:space-between; margin-top:4px; }
+  .price { color:#1e7be5; }
+  .price .u { font-size:10px; font-weight:600; }
+  .price .n { font-size:16px; font-weight:700; margin-left:1px; }
+  .add { width:24px; height:24px; border-radius:12px; background:linear-gradient(135deg,#38bdf8,#1e7be5); color:#fff; font-size:15px; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 7px rgba(30,123,229,.28); }
+  .sales { display:block; margin-top:3px; font-size:10px; color:#a4b0c2; }
+  .state { padding:12px 0; text-align:center; font-size:11px; color:#a4b0c2; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="statusbar"></div>
+  <div class="navbar"><span class="back">‹</span>饮品<span class="capsule">···  ◉</span></div>
+  <div class="body">
+    <div class="sidebar">
+      <div class="side-tab active">饮品</div>
+      <div class="side-tab">零食</div>
+      <div class="side-tab">日用品</div>
+    </div>
+    <div class="content">
+      <div class="grid">
+        <div class="item">
+          <img class="img" src="D:/mall/tcb-shop-ai-generate/miniprogram/images/home/cat-drinks.jpg" />
+          <div class="info">
+            <div class="name">珍珠奶茶</div>
+            <div class="bottom"><div class="price"><span class="u">¥</span><span class="n">15</span></div><div class="add">+</div></div>
+            <span class="sales">已售 2560 件</span>
+          </div>
+        </div>
+        <div class="item">
+          <img class="img" src="D:/mall/tcb-shop-ai-generate/miniprogram/images/home/cat-drinks.jpg" />
+          <div class="info">
+            <div class="name">奶盖绿茶</div>
+            <div class="bottom"><div class="price"><span class="u">¥</span><span class="n">16</span></div><div class="add">+</div></div>
+            <span class="sales">已售 1560 件</span>
+          </div>
+        </div>
+        <div class="item">
+          <img class="img" src="D:/mall/tcb-shop-ai-generate/miniprogram/images/home/cat-drinks.jpg" />
+          <div class="info">
+            <div class="name">冰美式咖啡</div>
+            <div class="bottom"><div class="price"><span class="u">¥</span><span class="n">18</span></div><div class="add">+</div></div>
+            <span class="sales">已售 980 件</span>
+          </div>
+        </div>
+        <div class="item">
+          <img class="img" src="D:/mall/tcb-shop-ai-generate/miniprogram/images/home/cat-drinks.jpg" />
+          <div class="info">
+            <div class="name">鲜榨橙汁</div>
+            <div class="bottom"><div class="price"><span class="u">¥</span><span class="n">12</span></div><div class="add">+</div></div>
+            <span class="sales">已售 720 件</span>
+          </div>
+        </div>
+      </div>
+      <div class="state">— 已经到底了 —</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

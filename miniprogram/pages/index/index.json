@@ -2,7 +2,7 @@
   "navigationBarTitleText": "校园送水",
   "navigationBarBackgroundColor": "#dceeff",
   "navigationBarTextStyle": "black",
-  "enablePullDownRefresh": true,
+  "enablePullDownRefresh": false,
   "backgroundTextStyle": "dark",
   "backgroundColor": "#F4F8FE",
   "usingComponents": {}

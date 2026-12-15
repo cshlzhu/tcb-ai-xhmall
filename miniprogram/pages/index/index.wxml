@@ -48,83 +48,14 @@
       class="cat-card"
       wx:for="{{catCards}}"
       wx:key="key"
+      data-type="{{item.type}}"
       data-kw="{{item.kw}}"
       data-title="{{item.name}}"
       data-cat="{{item.cat}}"
       bindtap="onCategoryTap"
     >
       <image class="cat-img" src="{{item.image}}" mode="aspectFit"></image>
-      <view class="cat-foot">
-        <text class="cat-name">{{item.name}}</text>
-        <view
-          class="cat-plus"
-          catchtap="onCategoryTap"
-          data-kw="{{item.kw}}"
-          data-title="{{item.name}}"
-          data-cat="{{item.cat}}"
-        >
-          <text>+</text>
-        </view>
-      </view>
-    </view>
-  </view>
-
-  <!-- ========== 推荐商品 ========== -->
-  <view class="feed">
-    <view class="feed-head">
-      <view class="feed-head-left">
-        <view class="feed-bar"></view>
-        <text class="feed-title">为你推荐</text>
-      </view>
-      <text class="feed-sub">热销精选</text>
-    </view>
-
-    <view class="feed-grid">
-      <view
-        class="feed-item"
-        wx:for="{{productList}}"
-        wx:key="_id"
-        data-id="{{item._id}}"
-        bindtap="onProductTap"
-      >
-        <view class="feed-img-box">
-          <image class="feed-img" src="{{item.coverUrl}}" mode="aspectFill"></image>
-        </view>
-        <view class="feed-info">
-          <text class="feed-name">{{item.name}}</text>
-          <view class="feed-bottom">
-            <view class="feed-price">
-              <text class="feed-unit">¥</text>
-              <text class="feed-num">{{item.price}}</text>
-            </view>
-            <view
-              class="feed-add"
-              catchtap="onAddCart"
-              data-id="{{item._id}}"
-              hover-class="feed-add-hover"
-            >
-              <text>+</text>
-            </view>
-          </view>
-          <text class="feed-sales">已售 {{item.sales || 0}} 件</text>
-        </view>
-      </view>
-    </view>
-
-    <!-- 加载状态 -->
-    <view class="feed-state">
-      <block wx:if="{{isLoading}}">
-        <text>加载中…</text>
-      </block>
-      <block wx:elif="{{productList.length === 0}}">
-        <text>暂无商品，下拉刷新试试</text>
-      </block>
-      <block wx:elif="{{hasMore}}">
-        <text>上拉加载更多</text>
-      </block>
-      <block wx:else>
-        <text>— 已经到底了 —</text>
-      </block>
+      <text class="cat-name">{{item.name}}</text>
     </view>
   </view>
 </view>

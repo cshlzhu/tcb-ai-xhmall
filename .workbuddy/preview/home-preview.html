@@ -36,9 +36,7 @@
   .cats { display:flex; justify-content:space-between; margin: 12px 14px 0; }
   .cat { position: relative; width: 109px; padding: 8px 8px 9px; border-radius: 13px; background:#fff; box-shadow: 0 3px 10px rgba(30,123,229,.08); }
   .cat img { width: 100%; height: 95px; border-radius: 9px; object-fit: contain; background:#fbfdff; display:block; }
-  .cat-foot { display:flex; align-items:center; margin-top:5px; }
-  .cat .n { flex:1; font-size:13px; font-weight:600; color:#22303f; text-align:center; }
-  .cat .p { width:23px; height:23px; flex-shrink:0; border-radius:50%; background:linear-gradient(135deg,#38bdf8,#1e7be5); color:#fff; font-size:17px; line-height:1; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 7px rgba(30,123,229,.3); }
+  .cat .n { display:block; margin-top:6px; font-size:13px; font-weight:600; color:#22303f; text-align:center; }
 
   .feed { margin: 17px 14px 0; }
   .fh { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
@@ -84,27 +82,9 @@
   </div>
 
   <div class="cats">
-    <div class="cat"><img src="../../miniprogram/images/home/cat-drinks.jpg"><div class="cat-foot"><span class="n">饮品</span><div class="p">+</div></div></div>
-    <div class="cat"><img src="../../miniprogram/images/home/cat-snacks.jpg"><div class="cat-foot"><span class="n">零食</span><div class="p">+</div></div></div>
-    <div class="cat"><img src="../../miniprogram/images/home/cat-daily.jpg"><div class="cat-foot"><span class="n">日用品</span><div class="p">+</div></div></div>
-  </div>
-
-  <div class="feed">
-    <div class="fh"><div class="l"><div class="bar"></div><div class="t">为你推荐</div></div><div class="s">热销精选</div></div>
-    <div class="grid">
-      <div class="item">
-        <div class="ib"><img src="../../miniprogram/images/home/hero-water.jpg"></div>
-        <div class="inf"><div class="nm">怡宝 18.9L 桶装水 饮用天然水</div>
-          <div class="bot"><div class="pr"><span class="u">¥</span><span class="nu">18</span></div><div class="add">+</div></div>
-          <span class="sl">已售 328 件</span></div>
-      </div>
-      <div class="item">
-        <div class="ib"><img src="../../miniprogram/images/home/cat-drinks.jpg"></div>
-        <div class="inf"><div class="nm">康师傅冰红茶 500ml</div>
-          <div class="bot"><div class="pr"><span class="u">¥</span><span class="nu">4</span></div><div class="add">+</div></div>
-          <span class="sl">已售 120 件</span></div>
-      </div>
-    </div>
+    <div class="cat"><img src="../../miniprogram/images/home/cat-drinks.jpg"><div class="n">饮品</div></div>
+    <div class="cat"><img src="../../miniprogram/images/home/cat-snacks.jpg"><div class="n">零食</div></div>
+    <div class="cat"><img src="../../miniprogram/images/home/cat-daily.jpg"><div class="n">日用品</div></div>
   </div>
 
   <div class="tabbar">

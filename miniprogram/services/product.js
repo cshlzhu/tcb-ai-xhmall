@@ -45,6 +45,34 @@ export const getProductList = async (options = {}) => {
   }
 }
 
+// 按商品类型筛选（type 字段：drinks / snacks / daily）
+export const getProductsByType = async (type, options = {}) => {
+  if (!isCloudReady() || !type) {
+    console.warn('云开发未就绪或类型为空，跳过分类商品加载');
+    return [];
+  }
+  try {
+    const {
+      page = 1,
+      pageSize = 20,
+      orderBy = { field: 'sales', direction: 'desc' }
+    } = options
+
+    const db = wx.cloud.database()
+    const { data } = await db.collection('products')
+      .where({ type })
+      .orderBy(orderBy.field, orderBy.direction)
+      .skip((page - 1) * pageSize)
+      .limit(pageSize)
+      .get()
+
+    return data
+  } catch (error) {
+    console.error('按类型获取商品失败', error)
+    return []
+  }
+}
+
 // 获取商品详情
 export const getProductDetail = async (id) => {
   if (!isCloudReady()) {
